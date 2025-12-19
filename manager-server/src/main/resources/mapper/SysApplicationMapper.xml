@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysApplicationDao">
+    <resultMap id="applicationMap" type="com.zdww.agro.manager.model.SysApplication">
+        <id column="APPLICATION_ID" property="applicationId" />
+        <result column="APPLICATION_NAME" property="applicationName" />
+        <result column="APPLICATION_CODE" property="applicationCode" />
+        <result column="APPLICATION_TYPE" property="applicationType" />
+        <result column="APPLICATION_URL" property="applicationUrl" />
+        <result column="APPLICATION_DES" property="applicationDes" />
+        <result column="APPLICATION_SORT" property="applicationSort" />
+        <result column="APPLICATION_STATE" property="applicationState" />
+        <result column="CREATE_TIME" property="createTime" />
+    </resultMap>
+
+   <select id="getApplicationList" resultMap="applicationMap">
+       SELECT
+          *
+       FROM
+            sys_application a
+            <where>
+                <if test="applicationName != null and applicationName.length() > 0">
+                    AND a.APPLICATION_NAME LIKE concat(concat('%',#{applicationName}),'%')
+                </if>
+                <if test="applicationState != null and applicationState.length() > 0">
+                    AND a.APPLICATION_STATE = #{applicationState}
+                </if>
+            </where>
+            ORDER BY a.APPLICATION_SORT
+       <if test="pageSize != 0 and start != null">
+           limit #{start},#{pageSize}
+       </if>
+   </select>
+
+    <select id="getApplicationOne" resultMap="applicationMap">
+        SELECT
+        *
+        FROM
+        sys_application a
+        <where>
+            <if test="applicationName != null and applicationName.length() > 0">
+                AND a.APPLICATION_NAME = #{applicationName}
+            </if>
+            <if test="applicationCode != null and applicationCode.length() > 0">
+                AND a.APPLICATION_CODE = #{applicationCode}
+            </if>
+            <if test="applicationId != null and applicationId.length() > 0">
+                AND a.APPLICATION_ID = #{applicationId}
+            </if>
+        </where>
+    </select>
+
+    <insert id="saveApplication">
+        INSERT INTO
+           sys_application
+              (APPLICATION_ID,APPLICATION_NAME,APPLICATION_CODE,APPLICATION_URL,APPLICATION_DES,APPLICATION_SORT,APPLICATION_STATE,CREATE_TIME)
+        values
+           (#{sysApplication.applicationId},#{sysApplication.applicationName},#{sysApplication.applicationCode},#{sysApplication.applicationUrl},
+           #{sysApplication.applicationDes},#{sysApplication.applicationSort},#{sysApplication.applicationState},#{sysApplication.createTime})
+    </insert>
+
+    <update id="updateApplication">
+        UPDATE sys_application SET
+        APPLICATION_NAME = #{sysApplication.applicationName},
+        APPLICATION_CODE = #{sysApplication.applicationCode},
+        APPLICATION_URL = #{sysApplication.applicationUrl},
+        APPLICATION_DES = #{sysApplication.applicationDes},
+        APPLICATION_SORT = #{sysApplication.applicationSort},
+        APPLICATION_STATE = #{sysApplication.applicationState},
+        CREATE_TIME = #{sysApplication.createTime}
+        <where>
+            APPLICATION_ID = #{sysApplication.applicationId}
+        </where>
+    </update>
+
+    <delete id="deleteApplication">
+        DELETE FROM sys_application
+        <where>
+            APPLICATION_ID = #{applicationId}
+        </where>
+    </delete>
+</mapper>

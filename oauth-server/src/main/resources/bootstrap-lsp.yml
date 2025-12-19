@@ -1,0 +1,21 @@
+server:
+  port: 8888
+  servlet:
+    context-path: /uaa
+spring:
+  application:
+    name: oauth-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        group: DEFAULT_GROUP
+        namespace: lsp
+      config:
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+        namespace: lsp

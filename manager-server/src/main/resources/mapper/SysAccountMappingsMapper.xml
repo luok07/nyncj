@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysAccountMappingsDao">
+    <resultMap id="sysAccountMappingsMap" type="com.zdww.agro.manager.model.SysAccountMappings">
+        <id column="ACCOUNT_MAPPINGS_KEY" property="accountMappingsKey" />
+        <result column="USER_ACCT_ID" property="userAcctId" />
+        <result column="THIRD_USER_ACCT" property="thirdUserAcct" />
+        <result column="PLATFORM_ID" property="platFormId" />
+        <result column="CREATE_TIME" property="createTime" />
+    </resultMap>
+
+    <!--新增用户信息-->
+    <insert id="addAccountMapping">
+        INSERT INTO sys_account_mappings
+        (ACCOUNT_MAPPINGS_KEY,USER_ACCT_ID,THIRD_USER_ACCT,PLATFORM_ID,CREATE_TIME)
+        VALUES
+        (#{sysAccountMappings.accountMappingsKey},#{sysAccountMappings.userAcctId},#{sysAccountMappings.thirdUserAcct},
+        #{sysAccountMappings.platFormId},#{sysAccountMappings.createTime})
+    </insert>
+    <select id="selectAccountMapping" resultType="java.util.Map">
+        SELECT a.ACCOUNT_MAPPINGS_KEY accountMappingsKey,a.USER_ACCT_ID userAcctId,a.THIRD_USER_ACCT thirdUserAcct,a.PLATFORM_ID platFormId,a.CREATE_TIME createTime,p.PLATFORM_NAME platFormName  FROM sys_account_mappings a left JOIN sys_platform_info p on a.PLATFORM_ID = p.PLATFORM_ID where a.USER_ACCT_ID = #{userAcctId}
+    </select>
+    <delete id="deleteAccountMapping" >
+        DELETE FROM  sys_account_mappings where USER_ACCT_ID = #{userAcctId}
+    </delete>
+</mapper>

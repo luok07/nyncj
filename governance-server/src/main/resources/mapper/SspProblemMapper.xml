@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zdww.agro.governanceserver.mapper.SspProblemMapper">
+
+    <resultMap type="com.zdww.agro.governanceserver.entity.SspProblem" id="BaseResultMap">
+                                    <id column="id" property="id"/>
+                                                <result property="typeId" column="type_id"/>
+                                                <result property="info" column="info"/>
+                                                <result property="address" column="address"/>
+                                                <result property="villageCode" column="village_code"/>
+                                                <result property="villageName" column="village_name"/>
+                                                <result property="townCode" column="town_code"/>
+                                                <result property="townName" column="town_name"/>
+                                                <result property="countyCode" column="county_code"/>
+                                                <result property="countyName" column="county_name"/>
+                                                <result property="nativeVillage" column="native_village"/>
+                                                <result property="state" column="state"/>
+                                                <result property="source" column="source"/>
+                                                <result property="limitTime" column="limit_time"/>
+                                                <result property="createBy" column="create_by"/>
+                                                <result property="createTime" column="create_time"/>
+                                                <result property="updateBy" column="update_by"/>
+                                                <result property="updateTime" column="update_time"/>
+                                                <result property="status" column="status"/>
+                                                <result property="noPassReason" column="no_pass_reason"/>
+                        </resultMap>
+
+    <select id="getByProblemIds" resultType="com.zdww.agro.governanceserver.entity.SspProblem">
+        select t.`id`, t.`type_id`, t.`info`, t.`address`, t.`village_code`, t.`village_name`, t.`town_code`, t.`town_name`, t.`county_code`, t.`county_name`, t.`native_village`, t.`state`, t.`source`, t.`limit_time`, t.`create_by`, t.`create_time`, t.`update_by`, t.`update_time`, t.`status`, r.id as currentRectityId from ssp_problem t
+        left join ssp_rectity r on t.id=r.problem_id and r.current_state='1'
+        <where>
+            t.id in
+            <foreach collection="problemIds" item="problemId" open="(" close=")" separator=",">
+                #{problemId}
+            </foreach>
+        </where>
+    </select>
+
+    <select id="census" resultType="com.zdww.agro.governanceserver.vo.CensusVO">
+        SELECT
+        o.area_code village_code,
+        o.area_name village_name,
+        SUM(pf) AS all_total,
+        SUM(isdo) AS do_total,
+        SUM(isundo) AS undo_total
+        from
+        (
+        SELECT t.area_code,t.area_name,IFNULL(m.pf,0) pf,IFNULL(m.isdo,0) isdo,IFNULL(m.isundo,0) isundo FROM
+        (SELECT area_code,area_name FROM agro_bp_sz.sys_area_info WHERE app_code='AM1567712804226600960' and area_code=#{villageCode}) t
+        LEFT JOIN
+        (
+        SELECT
+        sp.village_code AS area_code,
+        1 as pf,
+        CASE WHEN sp.state = 5 THEN 1 ELSE 0 END AS isdo,
+        CASE WHEN DATEDIFF(SUBSTRING(limit_time,1,10),DATE(CURDATE())) &gt; spt.time_limit AND sp.state &lt; 2 THEN 1 ELSE 0 END AS isundo
+        FROM ssp_problem sp LEFT JOIN ssp_problem_type spt ON sp.type_id = spt.id
+        <where>
+            sp.state != 9
+            <if test="beginDate!=null">
+                and sp.create_time &gt; #{beginDate}
+            </if>
+            <if test="endDate!=null">
+                and sp.create_time &lt; #{endDate}
+            </if>
+            <if test='problemType!=null and problemType!=""'>
+                and sp.type_id= #{problemType}
+            </if>
+        </where>
+        ) m on t.area_code=m.area_code
+        ) o
+    </select>
+
+    <select id="censusByType" resultType="com.zdww.agro.governanceserver.vo.CommonVo">
+        SELECT COUNT(1) AS num,spt.name
+        FROM ssp_problem sp LEFT JOIN ssp_problem_type spt ON sp.`type_id` = spt.`id`
+        WHERE spt.`status`='1' and sp.village_code LIKE concat(#{villageCode},'%') and sp.create_time &gt; #{beginDate} and sp.state != 9
+        GROUP BY sp.`type_id`
+    </select>
+
+    <select id="censusByDay" resultType="com.zdww.agro.governanceserver.vo.CensusVO">
+
+        SELECT
+        COUNT(1) AS all_total ,
+        IFNULL(SUM(CASE WHEN sp.state = 5 THEN 1 ELSE 0 END ),0) AS do_total,
+        IFNULL(SUM(CASE WHEN DATEDIFF(SUBSTRING(limit_time,1,10),DATE(CURDATE())) &gt; spt.time_limit AND sp.state &lt; 2 THEN 1 ELSE 0 END),0) AS undo_total
+        FROM ssp_problem sp LEFT JOIN ssp_problem_type spt ON sp.type_id = spt.id
+        WHERE
+        SUBSTRING(sp.`create_time`,1,10) = #{date} and sp.village_code LIKE concat(#{villageCode},'%')
+        and sp.state != 9
+    </select>
+
+    <select id="listCensus" resultType="com.zdww.agro.governanceserver.vo.CensusVO">
+        SELECT
+        o.area_code village_code,
+        o.area_name village_name,
+        SUM(pf) AS all_total,
+        SUM(isdo) AS do_total,
+        SUM(isundo) AS undo_total
+        from
+        (
+        SELECT t.area_code,t.area_name,IFNULL(m.pf,0) pf,IFNULL(m.isdo,0) isdo,IFNULL(m.isundo,0) isundo FROM
+        (SELECT area_code,area_name FROM agro_bp_sz.sys_area_info WHERE app_code='AM1567712804226600960' and parent_area_code=#{pcode}) t
+        LEFT JOIN
+        (
+        SELECT
+        <if test='level=="2"'>
+            CONCAT(LEFT(sp.village_code,6),'000000') AS area_code,
+        </if>
+        <if test='level=="3"'>
+            CONCAT(LEFT(sp.village_code,9),'000') AS area_code,
+        </if>
+        <if test='level=="4"'>
+            sp.village_code AS area_code,
+        </if>
+            1 as pf,
+        CASE WHEN sp.state = 5 THEN 1 ELSE 0 END AS isdo,
+        CASE WHEN SYSDATE() &gt; limit_time AND sp.state &lt; 2 THEN 1 ELSE 0 END AS isundo
+        FROM ssp_problem sp LEFT JOIN ssp_problem_type spt ON sp.type_id = spt.id
+        <where>
+            sp.state != 9
+            <if test="beginDate!=null">
+                and sp.create_time &gt; #{beginDate}
+            </if>
+            <if test="endDate!=null">
+                and sp.create_time &lt; #{endDate}
+            </if>
+            <if test='problemType!=null and problemType!=""'>
+                and sp.type_id= #{problemType}
+            </if>
+        </where>
+        ) m on t.area_code=m.area_code
+        ) o group by o.area_code,o.area_name
+    </select>
+
+    <select id="selectDate" resultType="java.lang.String">
+        SELECT
+        ADDDATE( tab2.firstDay, tab1.firstDay - 1 ) AS date
+        FROM
+        (
+        SELECT
+        1 AS firstDay UNION ALL
+        SELECT
+        2 UNION ALL
+        SELECT
+        3 UNION ALL
+        SELECT
+        4 UNION ALL
+        SELECT
+        5 UNION ALL
+        SELECT
+        6 UNION ALL
+        SELECT
+        7 UNION ALL
+        SELECT
+        8 UNION ALL
+        SELECT
+        9 UNION ALL
+        SELECT
+        10 UNION ALL
+        SELECT
+        11 UNION ALL
+        SELECT
+        12 UNION ALL
+        SELECT
+        13 UNION ALL
+        SELECT
+        14 UNION ALL
+        SELECT
+        15 UNION ALL
+        SELECT
+        16 UNION ALL
+        SELECT
+        17 UNION ALL
+        SELECT
+        18 UNION ALL
+        SELECT
+        19 UNION ALL
+        SELECT
+        20 UNION ALL
+        SELECT
+        21 UNION ALL
+        SELECT
+        22 UNION ALL
+        SELECT
+        23 UNION ALL
+        SELECT
+        24 UNION ALL
+        SELECT
+        25 UNION ALL
+        SELECT
+        26 UNION ALL
+        SELECT
+        27 UNION ALL
+        SELECT
+        28 UNION ALL
+        SELECT
+        29 UNION ALL
+        SELECT
+        30 UNION ALL
+        SELECT
+        31
+        ) tab1,(
+        SELECT
+        CURDATE() - INTERVAL DAY (
+        CURDATE()) - 1 DAY AS firstDay,
+        DAY (CURDATE()) AS today
+        ) tab2
+        WHERE
+        tab1.firstDay &lt;= tab2.today
+    </select>
+
+</mapper>

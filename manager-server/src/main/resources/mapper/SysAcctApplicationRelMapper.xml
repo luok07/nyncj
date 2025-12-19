@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysAcctApplicationRelDao">
+    <resultMap id="acctApplicationRelMap" type="com.zdww.agro.manager.model.SysAcctApplicationRel">
+        <id column="ACCT_APPLICATION_ID" property="acctApplicationId" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="USER_ACCT_ID" property="userAcctId" />
+    </resultMap>
+
+    <delete id="deleteByUserId" parameterType="String">
+        delete from sys_acct_application_rel where USER_ACCT_ID = #{userAcctId}
+    </delete>
+    <insert id="saveUserApplication" parameterType="String">
+        INSERT INTO sys_acct_application_rel
+        (ACCT_APPLICATION_ID,USER_ACCT_ID,APP_CODE)
+        VALUES
+        <foreach collection="relList" item="model" separator=",">
+            (
+            #{model.acctApplicationId}, #{model.userAcctId}, #{model.appCode}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getAuthrizeApplication" resultType="java.lang.String">
+        SELECT
+            t.APP_CODE AS appCode
+        FROM
+            sys_acct_application_rel t
+        WHERE
+            t.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <insert id="insertUserInApp">
+        INSERT INTO sys_user_in_app (user_id,app_code,create_time)
+        VALUES
+        <foreach collection="appCodes" item="model" separator=",">
+            (
+            #{userAcctId}, #{model},#{createTime}
+            )
+        </foreach>
+    </insert>
+
+</mapper>

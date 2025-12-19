@@ -1,0 +1,21 @@
+server:
+  port: 8606
+spring:
+  application:
+    name: iot-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        group: DEFAULT_GROUP
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8  #196
+      config:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8   #196

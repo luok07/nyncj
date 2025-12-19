@@ -1,0 +1,43 @@
+package com.zdww.agro.exam.modules.repo.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zdww.agro.exam.modules.repo.dto.RepoDTO;
+import com.zdww.agro.exam.modules.repo.dto.response.RepoRespDTO;
+import com.zdww.agro.exam.modules.repo.entity.Repo;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+* <p>
+* 题库Mapper
+* </p>
+*
+* @author ww
+* @since 2020-05-25 13:23
+*/
+public interface RepoMapper extends BaseMapper<Repo> {
+
+    /**
+     * 分页查询题库
+     * @param page
+     * @param query
+     * @return
+     */
+    IPage<RepoRespDTO> paging(Page page, @Param("query") RepoDTO query);
+
+    /**
+     * 更新统计数量
+     * @param repoId
+     */
+    void refreshStat(@Param("repoId") String repoId);
+
+    /**
+     * 重复性校验
+     * @return
+     */
+    List<String> check();
+
+}

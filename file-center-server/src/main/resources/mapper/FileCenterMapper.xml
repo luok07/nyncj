@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileCenterMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.entity.FileCenter" id="FileCenterResult">
+        <result property="fileId" column="file_id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileBelongType" column="file_belong_type"/>
+        <result property="fileAddress" column="file_address"/>
+        <result property="fileType" column="file_type"/>
+        <result property="fileDescribe" column="file_describe"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="appName" column="app_name"/>
+        <result property="appId" column="app_id"/>
+        <result property="fileGroupId" column="file_group_id"/>
+        <result property="uploadDate" column="upload_date"/>
+        <result property="fileThemeId" column="file_theme_id"/>
+        <result property="isVideo" column="is_video"/>
+        <result property="videoTime" column="video_time"/>
+        <result property="m3u8Path" column="m3u8_path"/>
+        <collection property="fileUserRelList" ofType="com.zdww.agro.fileCenter.entity.FileUserRel">
+            <id column="rel_id" property="relId"/>
+            <result column="file_id" property="fileId"/>
+            <result column="mechanism_id" property="mechanismId"/>
+            <result column="order_no" property="orderNo"/>
+            <result column="USER_NAME" property="userName"/>
+            <result column="SHORT_NAME" property="mechanismName"/>
+        </collection>
+    </resultMap>
+
+    <sql id="selectFileCenterVo">
+        select file_id,
+               file_name,
+               file_belong_type,
+               file_address,
+               file_type,
+               file_describe,
+               file_size,
+               app_name,
+               app_id,
+               file_group_id,
+               upload_date,
+               file_theme_id,
+               is_video,
+               video_time,
+               m3u8_path
+        from dfm_file_center
+    </sql>
+
+    <select id="selectFileCenterList" parameterType="com.zdww.agro.fileCenter.entity.FileCenter" resultMap="FileCenterResult">
+        <include refid="selectFileCenterVo"/>
+        <where>
+            <if test="fileName != null  and fileName != ''">and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileAddress != null  and fileAddress != ''">and file_address = #{fileAddress}</if>
+            <if test="fileType != null  and fileType != ''">and file_type = #{fileType}</if>
+            <if test="fileDescribe != null  and fileDescribe != ''">and file_describe = #{fileDescribe}</if>
+            <if test="fileSize != null  and fileSize != ''">and file_size = #{fileSize}</if>
+            <if test="appName != null  and appName != ''">and app_name like concat('%', #{appName}, '%')</if>
+            <if test="appId != null  and appId != ''">and app_id = #{appId}</if>
+            <if test="fileGroupId != null  and fileGroupId != ''">and file_group_id = #{fileGroupId}</if>
+            <if test="uploadDate != null  and uploadDate != ''">and upload_date = #{uploadDate}</if>
+        </where>
+    </select>
+
+    <select id="selectFileCenterById"  resultMap="FileCenterResult">
+        <include refid="selectFileCenterVo"/>
+        where file_id = #{fileId}
+    </select>
+
+    <insert id="insertFileCenter" parameterType="com.zdww.agro.fileCenter.entity.FileCenter" useGeneratedKeys="true" keyProperty="fileId">
+        insert into dfm_file_center
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="fileId != null">file_id,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="fileBelongType != null">file_belong_type,</if>
+            <if test="fileAddress != null">file_address,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="fileDescribe != null">file_describe,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="appId != null">app_id,</if>
+            <if test="fileGroupId != null">file_group_id,</if>
+            <if test="uploadDate != null">upload_date,</if>
+            <if test="fileThemeId != null">file_theme_id,</if>
+            <if test="isVideo != null">is_video,</if>
+            <if test="videoTime != null">video_time,</if>
+            <if test="m3u8Path != null">m3u8_path,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="fileId != null">#{fileId},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="fileBelongType != null">#{fileBelongType},</if>
+            <if test="fileAddress != null">#{fileAddress},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="fileDescribe != null">#{fileDescribe},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="appId != null">#{appId},</if>
+            <if test="fileGroupId != null">#{fileGroupId},</if>
+            <if test="uploadDate != null">#{uploadDate},</if>
+            <if test="fileThemeId != null">#{fileThemeId},</if>
+            <if test="isVideo != null">#{isVideo},</if>
+            <if test="videoTime != null">#{videoTime},</if>
+            <if test="m3u8Path != null">#{m3u8Path},</if>
+        </trim>
+    </insert>
+
+    <update id="updateFileCenter" parameterType="com.zdww.agro.fileCenter.entity.FileCenter">
+        update dfm_file_center
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="fileAddress != null">file_address = #{fileAddress},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="fileDescribe != null">file_describe = #{fileDescribe},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="fileGroupId != null">file_group_id = #{fileGroupId},</if>
+            <if test="uploadDate != null">upload_date = #{uploadDate},</if>
+            <if test="fileThemeId != null">file_theme_id = #{fileThemeId},</if>
+            <if test="isVideo != null">is_video = #{isVideo},</if>
+            <if test="videoTime != null">video_time = #{videoTime},</if>
+            <if test="m3u8Path != null">m3u8_path = #{m3u8Path},</if>
+        </trim>
+        where file_id = #{fileId}
+    </update>
+
+    <delete id="deleteFileCenterById" parameterType="String">
+        delete
+        from dfm_file_center
+        where file_id = #{fileId}
+    </delete>
+
+    <delete id="deleteFileCenterByIds" parameterType="String">
+        delete from dfm_file_center where file_id in
+        <foreach item="fileId" collection="array" open="(" separator="," close=")">
+            #{fileId}
+        </foreach>
+    </delete>
+
+    <select id="getUpLoadStatistics" parameterType="String" resultType="java.util.Map">
+        SELECT COUNT(IF(month(upload_date)='1',month(upload_date),null)) '1', COUNT(IF(month(upload_date)='2',month(upload_date),null)) '2', COUNT(IF(month(upload_date)='3',month(upload_date),null)) '3', COUNT(IF(month(upload_date)='4',month(upload_date),null)) '4', COUNT(IF(month(upload_date)='5',month(upload_date),null)) '5', COUNT(IF(month(upload_date)='6',month(upload_date),null)) '6', COUNT(IF(month(upload_date)='7',month(upload_date),null)) '7', COUNT(IF(month(upload_date)='8',month(upload_date),null)) '8', COUNT(IF(month(upload_date)='9',month(upload_date),null)) '9', COUNT(IF(month(upload_date)='10',month(upload_date),null)) '10', COUNT(IF(month(upload_date)='11',month(upload_date),null)) '11', COUNT(IF(month(upload_date)='12',month(upload_date),null)) '12'
+        FROM dfm_file_center
+        WHERE YEAR (upload_date) = #{year}
+    </select>
+
+    <select id="getAppDataList" parameterType="String" resultType="java.util.HashMap">
+        SELECT count(0) value,app_name name
+        FROM dfm_file_center
+        GROUP BY app_name
+    </select>
+
+    <select id="getFileList" resultMap="FileCenterResult">
+        SELECT
+            t.*,
+            r.*,
+            a.USER_NAME,
+            m.SHORT_NAME
+        FROM
+            dfm_file_center t
+        LEFT JOIN dfm_file_user_rel r ON t.file_id = r.file_id
+        LEFT JOIN sys_account a ON r.user_id = a.USER_ACCT_ID
+        LEFT JOIN sys_mechanism m ON r.mechanism_id = m.MECHANISM_ID
+        WHERE t.file_id IN ( SELECT tt.file_id FROM (
+            SELECT
+                c.file_id
+            FROM
+                dfm_file_center c RIGHT JOIN (
+                SELECT
+                    file_id
+                FROM
+                    dfm_file_user_rel
+                    <where>
+                        <if test="mechanismId != null  and mechanismId != ''">and mechanism_id = #{mechanismId}</if>
+                    </where>
+                GROUP BY
+                    file_id
+            )tt on c.file_id=tt.file_id
+                WHERE
+                    c.is_video = #{fileSign}
+                    <if test="fileName != null  and fileName != ''">AND c.file_name LIKE concat('%', #{fileName}, '%')</if>
+                    <if test="fileType != null  and fileType != ''">AND c.file_type LIKE concat(#{fileType}, '%')</if>
+                    <if test="uploadDate != null  and uploadDate != ''">AND c.upload_date LIKE concat('%', #{uploadDate}, '%')</if>
+                    <if test="fileBelongType != null  and fileBelongType != ''">AND c.file_belong_type = #{fileBelongType}</if>
+           ORDER BY c.upload_date DESC
+           LIMIT #{pageStart},#{pageSize}
+          )tt
+        ) ORDER BY t.upload_date DESC,r.order_no
+
+    </select>
+
+    <select id="getFileTypeList" resultType="java.util.HashMap">
+        SELECT file_type AS label
+        FROM dfm_file_center
+        GROUP BY file_type
+    </select>
+
+    <select id="getTotal" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            dfm_file_center t
+        RIGHT JOIN (
+            SELECT
+                file_id
+            FROM
+                dfm_file_user_rel
+                <where>
+                    <if test="mechanismId != null  and mechanismId != ''">and mechanism_id = #{mechanismId}</if>
+                </where>
+            GROUP BY
+                file_id
+        ) r ON t.file_id = r.file_id
+        WHERE
+            t.is_video = #{fileSign}
+            <if test="fileName != null  and fileName != ''">and t.file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileType != null  and fileType != ''">and t.file_type = #{fileType}</if>
+            <if test="uploadDate != null  and uploadDate != ''">and t.upload_date like concat(#{uploadDate}, '%')</if>
+            <if test="fileBelongType != null  and fileBelongType != ''">and t.file_belong_type = #{fileBelongType}</if>
+
+    </select>
+    <select id="fileYouthList" resultMap="FileCenterResult">
+        SELECT
+            t.*
+        FROM
+            dfm_file_center t
+        WHERE
+            t.is_video = '2'
+            <if test="fileName != null  and fileName != ''">and t.file_name like concat('%', #{fileName}, '%')</if>
+            <if test="fileType != null  and fileType != ''">and t.file_type = #{fileType}</if>
+            <if test="uploadDate != null  and uploadDate != ''">and t.upload_date like concat(#{uploadDate}, '%')</if>
+            <if test="fileBelongType != null  and fileBelongType != ''">and t.file_belong_type = #{fileBelongType}</if>
+        ORDER BY t.upload_date DESC
+        LIMIT #{pageStart},#{pageSize}
+    </select>
+
+    <select id="getYouthFileTotal" resultType="java.lang.Integer">
+        SELECT
+           count(*)
+        FROM
+           dfm_file_center t
+        WHERE
+           t.is_video = '2'
+        <if test="fileName != null  and fileName != ''">and t.file_name like concat('%', #{fileName}, '%')</if>
+        <if test="fileType != null  and fileType != ''">and t.file_type = #{fileType}</if>
+        <if test="uploadDate != null  and uploadDate != ''">and t.upload_date like concat(#{uploadDate}, '%')</if>
+        <if test="fileBelongType != null  and fileBelongType != ''">and t.file_belong_type = #{fileBelongType}</if>
+    </select>
+    <select id="getFileUserRelList" resultType="com.zdww.agro.fileCenter.entity.FileUserRel">
+        SELECT
+            t.*,
+            a.USER_NAME AS userName,
+            m.SHORT_NAME AS mechanismName
+        FROM
+            dfm_file_user_rel t
+                LEFT JOIN sys_account a ON t.user_id = a.USER_ACCT_ID
+                LEFT JOIN sys_mechanism m ON t.mechanism_id = m.MECHANISM_ID
+        WHERE
+            t.file_id = #{fileId}
+    </select>
+    <insert id="insertFileUserRel">
+        INSERT INTO dfm_file_user_rel
+          (file_id,mechanism_id,user_id,order_no)
+          VALUES
+        <foreach collection ="relList" item="rel" separator =",">
+            (#{rel.fileId}, #{rel.mechanismId}, #{rel.userId},#{rel.orderNo})
+        </foreach >
+    </insert>
+
+    <delete id="deleteFileUserRel">
+        DELETE
+        FROM
+            dfm_file_user_rel
+        WHERE
+            file_id = #{fileId}
+    </delete>
+
+    <select id="selectByFileName" resultMap="FileCenterResult">
+        select * from dfm_file_center where file_name = #{fileName}
+    </select>
+    <select id="getMechanismId" resultType="java.lang.String">
+        SELECT
+            m.MECHANISM_ID
+        FROM
+            sys_account t
+        LEFT JOIN sys_account_mechanism_rel r ON t.USER_ACCT_ID = r.USER_ACCT_ID
+        LEFT JOIN sys_mechanism m ON r.MECHANISM_ID = m.MECHANISM_ID
+        WHERE
+            r.USER_ACCT_ID = #{userId}
+    </select>
+
+    <update id="updateVideoTimeById">
+        UPDATE dfm_file_center SET video_time = #{videoTime} WHERE file_id = #{fileId}
+    </update>
+
+</mapper>

@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.modules.statistic.mapper.ExamStatisticMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.modules.exam.entity.Exam">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="open_type" property="openType" />
+        <result column="join_type" property="joinType" />
+        <result column="level" property="level" />
+        <result column="state" property="state" />
+        <result column="time_limit" property="timeLimit" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="total_score" property="totalScore" />
+        <result column="total_time" property="totalTime" />
+        <result column="qualify_score" property="qualifyScore" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`user_id`,`exam_id`,`try_count`,`max_score`,`passed`,`create_time`,`update_time`
+    </sql>
+
+
+    <resultMap id="ListResultMap"
+               type="com.zdww.agro.exam.modules.statistic.dto.ExamStatisticDTO"
+               extends="BaseResultMap">
+        <result column="examPersonNum" property="examPersonNum" />
+        <result column="examPersonTime" property="examPersonTime" />
+        <result column="passPersonNum" property="passPersonNum" />
+        <result column="passRate" property="passRate" />
+    </resultMap>
+
+
+    <select id="examStatisticPaging" resultMap="ListResultMap">
+        SELECT
+            e.id,
+            e.title,
+            IFNULL(( SELECT COUNT( DISTINCT user_id ) FROM el_user_exam WHERE exam_id = e.id ), 0 ) AS examPersonNum,
+            IFNULL(( SELECT SUM( try_count ) FROM el_user_exam WHERE exam_id = e.id ), 0 ) AS examPersonTime,
+            IFNULL(( SELECT COUNT( DISTINCT user_id ) FROM el_user_exam WHERE exam_id = e.id AND passed > 0 ), 0 ) AS passPersonNum,
+            CASE
+
+                WHEN IFNULL(( SELECT COUNT( DISTINCT user_id ) FROM el_user_exam WHERE exam_id = e.id ), 0 )= 0 THEN
+                    0 ELSE round((
+                                         IFNULL(( SELECT COUNT( DISTINCT user_id ) FROM el_user_exam WHERE exam_id = e.id AND passed > 0 ), 0 )/ IFNULL(( SELECT COUNT( DISTINCT user_id ) FROM el_user_exam WHERE exam_id = e.id ), 0 ))* 100,
+                                 2
+                )
+                END AS passRate
+        FROM
+            el_exam e
+        <where>
+            <if test="query!=null">
+                <if test="query.title!=null and query.title!=''">
+                    AND e.title LIKE '%${query.title}%'
+                </if>
+            </if>
+        </where>
+        ORDER BY e.create_time DESC
+    </select>
+
+    <select id="findAll" resultType="com.zdww.agro.exam.modules.statistic.dto.UserExamDetailDTO">
+        SELECT
+            ue.try_count AS tryCount,
+            ue.max_score AS maxScore,
+            ue.update_time AS updateTime,
+            ue.exam_id AS examId,
+            ep.user_time AS userTime,
+            CASE
+
+                WHEN ue.passed = 0 THEN
+                    '不通过' ELSE '通过'
+                END AS passed,
+            ee.title,
+            a.real_name AS userName,
+            a.mobile_phone AS userMobilePhone
+        FROM
+            el_user_exam ue
+                LEFT JOIN el_exam ee ON ue.exam_id = ee.id
+                LEFT JOIN sys_user a ON ue.user_id = a.id
+                LEFT JOIN el_paper ep on ep.user_id = a.id and ep.exam_id=ue.exam_id and ep.update_time=ue.update_time
+        WHERE
+            ee.id IS NOT NULL
+        order by ue.max_score desc,ep.user_time asc
+    </select>
+    <select id="findByExamId" resultType="com.zdww.agro.exam.modules.statistic.dto.UserExamDetailDTO"
+            parameterType="java.lang.String">
+        SELECT
+            ue.try_count AS tryCount,
+            ue.max_score AS maxScore,
+            ue.update_time AS updateTime,
+            ue.exam_id AS examId,
+            ep.user_time AS userTime,
+            CASE
+
+                WHEN ue.passed = 0 THEN
+                    '不通过' ELSE '通过'
+                END AS passed,
+            ee.title,
+            a.real_name AS userName,
+            a.mobile_phone AS userMobilePhone
+        FROM
+            el_user_exam ue
+                LEFT JOIN el_exam ee ON ue.exam_id = ee.id
+                LEFT JOIN sys_user a ON ue.user_id = a.id
+                LEFT JOIN el_paper ep on ep.user_id = a.id and ep.exam_id=ue.exam_id and ep.update_time=ue.update_time
+        WHERE
+            ee.id = #{examId}
+        order by ue.max_score desc,ep.user_time asc
+    </select>
+</mapper>

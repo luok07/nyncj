@@ -1,0 +1,25 @@
+package com.zdww.agro.exam.modules.sys.user.service;
+
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.zdww.agro.exam.core.api.dto.PagingReqDTO;
+import com.zdww.agro.exam.modules.sys.user.dto.SysRoleDTO;
+import com.zdww.agro.exam.modules.sys.user.entity.SysRole;
+
+/**
+* <p>
+* 角色业务类
+* </p>
+*
+* @author ww
+* @since 2020-04-13 16:57
+*/
+public interface SysRoleService extends IService<SysRole> {
+
+    /**
+    * 分页查询数据
+    * @param reqDTO
+    * @return
+    */
+    IPage<SysRoleDTO> paging(PagingReqDTO<SysRoleDTO> reqDTO);
+}

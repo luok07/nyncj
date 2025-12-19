@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysRoleDao">
+    <resultMap id="roleMap" type="com.zdww.agro.manager.model.SysRole">
+        <id column="ROLE_ID" property="roleId"/>
+        <result column="ROLE_NAME" property="roleName"/>
+        <result column="ROLE_DESC" property="roleDescription"/>
+        <result column="ROLE_STATE" property="roleState"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="ROLE_CODE" property="roleCode"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="APP_CODE" property="appCode"/>
+        <result column="AREA_ID" property="areaId"/>
+        <result column="ROLE_LEVEL" property="roleLevel"/>
+        <result column="name" property="appName"/>
+        <result column="Role" property="role"/>
+
+
+    </resultMap>
+
+    <!--获取role表数据-->
+    <select id="roleList"  resultMap="roleMap">
+        SELECT
+          r.ROLE_ID,
+          r.ROLE_NAME,
+          r.ROLE_DESC,
+          r.CREATE_TIME,
+          a.APP_CODE,
+          r.ROLE_CODE,
+          r.ROLE_LEVEL,
+          a.name
+        FROM sys_role r
+        left join szsn_gateway.t_app a on r.APP_CODE = a.APP_CODE
+        <where>
+                a.APP_CODE is not null
+            <if test="appCode != null and appCode.length() > 0">
+                AND a.APP_CODE = #{appCode}
+            </if>
+            <if test="roleName != null and roleName.length() > 0">
+                AND r.ROLE_NAME = #{roleName}
+            </if>
+            <if test="roleState != null and roleState.length() > 0">
+                AND r.ROLE_STATE = #{roleState}
+            </if>
+            <if test="createTime != null and createTime.length() > 0">
+                AND r.CREATE_TIME = #{createTime}
+            </if>
+            <if test="appName != null and appName.length() > 0">
+                AND a.app_code = #{appName}
+            </if>
+        </where>
+        ORDER BY r.CREATE_TIME DESC
+        <if test="pageSize != 0 and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <!--获取role表数据总量-->
+    <select id="roleSize" parameterType="Integer" resultType="Integer">
+        SELECT COUNT(*) FROM sys_role
+        <where>
+            <if test="roleName != null and roleName.length() > 0">
+                ROLE_NAME LIKE concat(concat('%',#{roleName}),'%')
+            </if>
+        </where>
+    </select>
+
+    <!--获取单个角色信息-->
+    <select id="getRoleOne"  resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            sys_role
+        WHERE
+            ROLE_ID = #{roleId}
+            AND
+            ROLE_NAME = #{roleName}
+    </select>
+
+    <!--角色数量-->
+    <select id="roleCount"  resultType="Integer">
+        SELECT COUNT(*) FROM sys_role
+    </select>
+
+    <!--角色数量-->
+    <select id="getRoleCount"  resultType="string">
+       SELECT ROLE_CODE FROM sys_role ORDER BY ROLE_CODE desc limit 0,1
+    </select>
+
+    <!--新增角色信息-->
+    <insert id="addRole">
+        <selectKey keyProperty="roleId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+        INSERT INTO sys_role
+        (ROLE_ID,INIT_ROLE_ID,ROLE_NAME,ROLE_DESC,ROLE_STATE,CREATE_TIME,ROLE_CODE,APP_CODE,ROLE,AREA_ID,ROLE_LEVEL)
+        VALUES
+        (#{SysRoleEntity.roleId},
+        #{SysRoleEntity.initRoleId},
+        #{SysRoleEntity.roleName},
+        #{SysRoleEntity.roleDescription},
+        #{SysRoleEntity.roleState},
+        #{SysRoleEntity.createTime},
+        #{SysRoleEntity.roleCode},
+        #{SysRoleEntity.appCode},
+        #{SysRoleEntity.role},
+        #{SysRoleEntity.areaId},
+        #{SysRoleEntity.roleLevel})
+    </insert>
+
+    <!--编辑角色信息-->
+    <update id="editRole">
+        UPDATE sys_role SET
+        ROLE_NAME = #{SysRoleEntity.roleName},
+        ROLE_DESC = #{SysRoleEntity.roleDescription},
+        APP_CODE = #{SysRoleEntity.appCode},
+        ROLE_CODE = #{SysRoleEntity.roleCode},
+        CREATE_TIME = #{SysRoleEntity.createTime},
+        AREA_ID = #{SysRoleEntity.areaId},
+        ROLE_LEVEL = #{SysRoleEntity.roleLevel}
+        <where>
+            ROLE_ID = #{SysRoleEntity.roleId}
+        </where>
+    </update>
+
+    <!--查询角色是否授权-->
+    <select id="findRole" parameterType="String" resultType="Integer">
+        SELECT COUNT(*) FROM sys_role_plat_rel
+        <where>
+            ROLE_ID = #{roleId}
+        </where>
+    </select>
+
+    <!--根据roleId查询角色实体-->
+    <select id="findByRoleId" parameterType="String" resultMap="roleMap">
+        SELECT * FROM sys_role
+        <where>
+            ROLE_ID = #{roleId}
+        </where>
+    </select>
+
+    <delete id="deleteRole">
+        DELETE FROM sys_role
+        <where>
+            ROLE_ID = #{roleId}
+        </where>
+    </delete>
+
+    <!--查询全部角色信息-->
+    <select id="getRoleList" resultMap="roleMap">
+        SELECT * FROM sys_role
+    </select>
+
+    <!--通过用户id获取角色权限List-->
+    <select id="getModulesByUserAcctId" parameterType="String" resultType="String">
+        SELECT
+        MODULES
+        FROM
+        sys_role
+        WHERE
+        ROLE_ID IN (SELECT
+                    ROLE_ID
+                    FROM
+                    sys_role_acct_rel
+                    WHERE
+                    USER_ACCT_ID = #{userAcctId})
+    </select>
+
+    <!-- 通过UserId得到对应的role -->
+    <select id="getRolesByUserId" resultType="String">
+        select
+        ROLE
+        from
+        sys_role
+        where
+        ROLE_ID in (select
+                    ROLE_ID
+                    from
+                    sys_role_acct_rel
+                    where
+                    USER_ACCT_ID = #{userAcctId})
+    </select>
+    <!--根据角色id 删除与角色关联的所有的菜单id-->
+    <delete id="deleteMenusByRoleId">
+       delete
+       from
+       sys_role_menu_rel
+       where
+       role_id = #{roleId}
+    </delete>
+    <!--根据角色id 删除与角色关联的所有的平台id-->
+    <delete id="deletePlatsByRoleId">
+        delete
+        from
+        sys_role_plat_rel
+        where
+        role_id = #{roleId}
+    </delete>
+    <!--通过用户id获取角色所包含的菜单-->
+    <select id="getMenusByUserAcctId" parameterType="String" resultType="String">
+        SELECT
+        rm.menu_id
+        FROM (SELECT * FROM
+              sys_role_menu_rel
+              WHERE
+              role_id IN (SELECT
+                          ROLE_ID
+                          FROM
+                          sys_role_acct_rel
+                          WHERE
+                          USER_ACCT_ID = #{userAcctId})) rm
+        INNER JOIN sys_menu sm ON rm.MENU_ID = sm.MENU_ID
+        <where>
+            sm.PLATFORM_ID = #{platformId}
+        </where>
+    </select>
+
+    <!--根据角色id 删除与角色关联的所有的操作id-->
+    <delete id="deleteOperatorByRoleId">
+        delete from sys_role_operator_rel where role_id = #{roleId}
+    </delete>
+    <!--插入角色菜单信息-->
+    <insert id="insertMenusByRoleId">
+        insert into sys_role_menu_rel values(#{ROLE_MENU_ID},#{MENU_ID},#{ROLE_ID})
+    </insert>
+
+    <!--插入角色平台信息-->
+    <insert id="insertPlatsByRoleId">
+        insert into sys_role_plat_rel values(#{roleAppMenuRelId},#{appCode},#{roleId},#{menuId},#{createTime})
+    </insert>
+
+    <!--获取角色已授权的菜单id和平台id-->
+    <select id="getAuthorizationByRoleId" parameterType="String" resultType="java.util.HashMap">
+        select
+        s.APP_CODE as appCode,
+        s.MENU_ID  as menuId
+        from
+        sys_role_plat_rel s
+        where s.role_id = #{roleId}
+    </select>
+
+    <!--获取权限树中应用信息-->
+    <select id="getAppOfTree" resultType="java.util.HashMap">
+         select
+         APP_CODE as id,
+         name as title
+         from szsn_gateway.t_app
+         where APP_CODE = #{appCode}
+    </select>
+
+    <!--获取权限树中菜单信息-->
+    <select id="getMenusOfTree" resultType="java.util.HashMap">
+        select
+        PARENT_MENU_ID as parentId,
+        MENU_ID as id,
+        MENU_NAME as title
+        from
+        sys_menu
+        where
+        APP_CODE = #{appCode}
+    </select>
+
+    <!--重复名称验证-->
+    <select id="checkRoleName" resultType="String">
+        select ROLE_ID from sys_role
+        <where>
+            ROLE_NAME = #{roleName}
+            <if test="roleId != null and roleId.length() > 0">
+                AND ROLE_ID != #{roleId}
+            </if>
+        </where>
+    </select>
+
+    <!--获取权限树中操作信息-->
+    <select id="getOperatorOfTree" resultType="java.util.HashMap">
+        select
+            m.OPERATOR_ID as 'id',
+            m.MENU_ID as 'parentId',
+            (case m.OPERATOR_TYPE
+                 when '1' then concat('顶部',m.OPERATOR_NAME)
+                 else concat('行内',m.OPERATOR_NAME)
+                end
+                )  as 'title'
+        from
+            sys_operator m
+        where m.OPERATOR_STATE='1'
+        order by m.OPERATOR_LEVEL
+    </select>
+
+    <select id="getRoleCodeByUserId" resultType="java.lang.String">
+        SELECT
+            t.ROLE_CODE
+        FROM
+            sys_role_acct_rel r
+        LEFT JOIN sys_role t ON r.ROLE_ID = t.ROLE_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+
+    <!--第三方接口-->
+    <!--查询角色表数据-->
+    <select id="getRoleSyncList" resultType="java.util.Map">
+        SELECT
+            s.APP_CODE AS appCode,
+            s.ROLE_ID AS roleId,
+            s.INIT_ROLE_ID AS syncRoleId,
+            s.ROLE_NAME AS roleName,
+            s.ROLE_DESC AS roleDesc,
+            s.CREATE_TIME AS createTime,
+            a.area_code AS areaCode,
+            s.ROLE_LEVEL AS roleLevel
+        FROM
+            sys_role s
+        LEFT JOIN sys_area_info a ON s.AREA_ID = a.area_id
+        <where>
+        1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+            AND s.APP_CODE = #{appCode}
+        </if>
+        <if test="createDate != null and createDate.length() > 0">
+            AND s.CREATE_TIME like concat('%',#{createDate},'%')
+        </if>
+        </where>
+    </select>
+
+    <!--查询单个角色数据-->
+    <select id="getRoleOneSyncList" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            sys_role
+        <where>
+            1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+            AND APP_CODE = #{appCode}
+        </if>
+        <if test="initRoleId != null and initRoleId.length() > 0">
+            AND INIT_ROLE_ID = #{initRoleId}
+        </if>
+        </where>
+    </select>
+
+    <select id="countAcctRole" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sys_role_acct_rel r
+        WHERE
+            r.ROLE_ID = #{roleId}
+        AND r.USER_ACCT_ID = #{userAcctId}
+    </select>
+    <select id="getRoleByUserId" resultType="java.util.Map">
+        SELECT
+            t.ROLE_ID AS roleId,
+            t.ROLE_NAME AS roleName,
+            t.APP_CODE AS appCode
+        FROM
+            sys_role t
+        LEFT JOIN sys_role_acct_rel r ON t.ROLE_ID = r.ROLE_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <!--查询用户角色-->
+    <select id="getUserRoleTree" parameterType="String" resultType="java.util.HashMap">
+        SELECT t.id,t.name,t.app_code,s.ROLE_id as role_id,s.ROLE_NAME as role_name
+        FROM szsn_gateway.t_app t right JOIN agro_bp_sz.sys_role s ON t.APP_CODE = s.APP_CODE
+        where 1 = 1
+        <if test="appCodes!=null and appCodes.length>0">
+            and t.app_code in
+            <foreach item="item" index="index" collection="appCodes" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY t.id asc
+    </select>
+
+    <select id="getSyncRoleByUserId" resultType="java.util.HashMap">
+        SELECT
+            t.APP_CODE AS appCode,
+            t.ROLE_ID AS roleId,
+            t.INIT_ROLE_ID AS syncRoleId,
+            t.ROLE_NAME AS roleName
+        FROM
+            sys_role t
+        LEFT JOIN sys_role_acct_rel r ON t.ROLE_ID = r.ROLE_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+        AND t.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getRoleByInitRoleIdAndAppCode" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            sys_role r
+        WHERE
+            r.INIT_ROLE_ID = #{initRoleId}
+        AND r.APP_CODE = #{appCode}
+    </select>
+
+    <update id="syncEditRole">
+        UPDATE sys_role
+        SET ROLE_NAME = #{paraMap.roleName},
+         ROLE_DESC = #{paraMap.roleDesc}
+        WHERE
+            INIT_ROLE_ID = #{paraMap.initRoleId}
+        AND APP_CODE = #{paraMap.appCode}
+    </update>
+
+    <insert id="syncAddRole">
+        INSERT INTO sys_role (
+            ROLE_ID,
+            INIT_ROLE_ID,
+            ROLE_NAME,
+            ROLE_DESC,
+            ROLE_STATE,
+            CREATE_TIME,
+            APP_CODE,
+            ROLE
+        )
+        VALUES
+            (#{paraMap.roleId},#{paraMap.initRoleId},#{paraMap.roleName},#{paraMap.roleDesc},#{paraMap.roleState},#{paraMap.createTime},#{paraMap.appCode},#{paraMap.role})
+    </insert>
+
+    <select id="getAuthorization" resultType="java.util.HashMap">
+        SELECT
+            t.APP_CODE AS appCode,
+            sr.INIT_ROLE_ID AS syncRoleId,
+            sr.ROLE_ID AS roleId,
+            m.MENU_ID AS menuId,
+            m.FUNCTION_ID AS syncMenuId
+        FROM
+            sys_role_plat_rel t
+        LEFT JOIN sys_role sr ON t.ROLE_ID = sr.ROLE_ID
+        LEFT JOIN sys_menu m ON t.MENU_ID = m.MENU_ID
+        WHERE
+            t.APP_CODE = #{appCode}
+        AND t.CREATE_TIME LIKE CONCAT(CONCAT('%',#{createDate}),'%')
+    </select>
+
+    <select id="getRoleByAppCodeAndRoleName" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            sys_role
+        WHERE
+            APP_CODE = #{appCode}
+        AND ROLE_NAME = #{roleName}
+    </select>
+
+    <select id="getRoleAreaName" resultType="java.lang.String">
+        SELECT
+            a.area_name
+        FROM
+            sys_role r
+        LEFT JOIN sys_area_info a ON r.AREA_ID = a.area_id
+        WHERE
+            r.ROLE_ID = #{roleId}
+    </select>
+
+    <select id="getAppCodeByRoleId" resultType="java.lang.String">
+        SELECT DISTINCT
+            r.APP_CODE AS appCode
+        FROM
+            sys_role r
+        WHERE
+            r.ROLE_ID IN
+        <foreach item="item" index="index" collection="roleIds" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+</mapper>

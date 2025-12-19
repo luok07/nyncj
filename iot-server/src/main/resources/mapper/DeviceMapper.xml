@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.iotserver.mapper.DeviceMapper">
+
+
+    <select id="getList" resultType="com.zdww.agro.iotserver.vo.DevicePageVO">
+        SELECT
+            d.id,
+            d.sbmc,
+            d.sbbh,
+            c.catalog_name,
+            d.catalog_child,
+            o.org_name,
+            o.area_code,
+            r.area_name,
+            d.lastdatatime,
+            d.onlinestate,
+            d.org_id,
+            d.custom_name,
+            d.monitor_crop,
+            d.monitor_target,
+            d.collect_frequency,
+            d.is_send_province,
+            d.lastdata
+        FROM
+            device d
+                LEFT JOIN catalog c ON c.catalog_number = d.catalog_child
+                LEFT JOIN organization o ON d.org_id = o.org_id
+                LEFT JOIN device_area r ON o.area_code = r.area_code
+        <where>
+            <if test="deviceName != null and deviceName != ''">
+               and d.sbmc like concat('%',#{deviceName},'%')
+            </if>
+            <if test="deviceCode != null and deviceCode != ''">
+                and d.sbbh = #{deviceCode}
+            </if>
+            <if test="deviceState != null and deviceState !=''">
+                and d.onlinestate = #{deviceState}
+            </if>
+            <if test="areaCode != null and areaCode !=''">
+                and r.area_code = #{areaCode}
+            </if>
+            <if test="deviceType != null and deviceType !=''">
+                and c.catalog_number = #{deviceType}
+            </if>
+            <if test="orgName != null and orgName !=''">
+                and o.org_name like concat('%',#{orgName},'%')
+            </if>
+        </where>
+        order by d.createtime asc,d.onlinestate desc
+        <if test="pageSize != 0 and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <select id="getCount" resultType="java.lang.Integer">
+        SELECT
+           count(*)
+        FROM
+           device d
+        LEFT JOIN catalog c ON c.catalog_number = d.catalog_child
+        LEFT JOIN organization o ON d.org_id = o.org_id
+        LEFT JOIN device_area r ON o.area_code = r.area_code
+        <where>
+            <if test="deviceName != null and deviceName != ''">
+                and d.sbmc like concat('%',#{deviceName},'%')
+            </if>
+            <if test="deviceCode != null and deviceCode != ''">
+                and d.sbbh = #{deviceCode}
+            </if>
+            <if test="deviceState != null and deviceState !=''">
+                and d.onlinestate = #{deviceState}
+            </if>
+            <if test="areaCode != null and areaCode !=''">
+                and r.area_code = #{areaCode}
+            </if>
+            <if test="deviceType != null and deviceType !=''">
+                and c.catalog_number = #{deviceType}
+            </if>
+            <if test="orgName != null and orgName !=''">
+                and o.org_name like concat('%',#{orgName},'%')
+            </if>
+        </where>
+    </select>
+    <select id="typeDistribute" resultType="com.zdww.agro.iotserver.vo.DeviceTypeDistributeVO">
+        SELECT c.catalog_name, IFNULL(o.device_num, 0) as device_num
+        FROM catalog c
+                 LEFT JOIN
+             (SELECT t.catalog_name,
+                     count(1) AS device_num
+              FROM device d
+                       LEFT JOIN catalog t ON d.catalog_child = t.catalog_number
+              GROUP BY t.catalog_name) o on c.catalog_name = o.catalog_name
+    </select>
+
+    <select id="detailList" resultType="com.zdww.agro.iotserver.vo.DeviceDetailVO">
+        SELECT CONCAT(c.city, ' ', d.sbmc)                       as device_name,
+               d.sbbh                                            as device_code,
+               case d.onlinestate when 1 then '在线' else '离线' end as state
+        FROM device d
+                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                 LEFT JOIN city c on u.unit_id = c.unit_id
+    </select>
+
+    <select id="stateCount" resultType="com.zdww.agro.iotserver.vo.DeviceStateVO">
+        SELECT count(case onlinestate when 1 then 1 end) online_num,
+               count(case onlinestate when 0 then 1 end) offline_num
+        FROM device
+    </select>
+
+    <select id="deviceCityCount" resultType="com.zdww.agro.iotserver.vo.DeciveCityVO">
+        SELECT
+            t.city,t.area_code,t.device_num,t.online_num,t.offline_num
+        FROM
+            (
+                SELECT m.city,m.area_code,IFNULL(n.device_num,0) as device_num,IFNULL(n.offline_num,0) as offline_num,IFNULL(n.online_num,0) as online_num
+                FROM
+                    (
+                        SELECT DISTINCT city,area_code FROM city) m
+                        LEFT JOIN
+                    (
+                        SELECT c.city, c.area_code, count(1) as device_num,
+                               count(case when d.onlinestate='1' then 1 end) as online_num,
+                               count(case when d.onlinestate!='1' then 1 end) as offline_num
+                        FROM device d
+                                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                                 LEFT JOIN city c on u.unit_id = c.unit_id
+                        group by c.city,c.area_code
+                    ) n on m.city=n.city
+            ) t ORDER BY t.device_num DESC
+    </select>
+
+    <select id="lastDataList" resultType="com.zdww.agro.iotserver.vo.DeviceLastData">
+        SELECT CONCAT(c.city, ' ', d.sbmc) as device_name,
+               t.catalog_name              as device_type,
+               d.lastdatatime              as collect_date,
+               d.lastdata
+        FROM device d
+                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                 LEFT JOIN city c on u.unit_id = c.unit_id
+                 LEFT JOIN catalog t on d.catalog_child = t.catalog_number
+        WHERE d.onlinestate = '1'
+          and d.catalog_child != '05'
+          and d.lastdata is not null
+    </select>
+    <select id="listDeviceCityDTO" resultType="com.zdww.agro.iotserver.dto.DeviceCityDTO">
+        SELECT c.city, t.catalog_name as device_type, count(1) as device_num
+        FROM device d
+                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                 LEFT JOIN city c on u.unit_id = c.unit_id
+                 LEFT JOIN catalog t on d.catalog_child = t.catalog_number
+        GROUP BY c.city, t.catalog_name
+    </select>
+    <select id="deviceList" resultType="com.zdww.agro.iotserver.vo.DeviceVO">
+        SELECT d.id,
+               CONCAT(c.city, ' ', d.sbmc) as device_name,
+               d.lat,
+               d.lng
+        FROM device d
+                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                 LEFT JOIN city c on u.unit_id = c.unit_id
+        WHERE d.catalog_child = #{deviceType}
+          and d.lastdata is not null
+    </select>
+    <select id="getDeviceTitle" resultType="java.lang.String">
+        SELECT CONCAT(c.city, '-', d.sbmc)
+        FROM device d
+                 LEFT JOIN department u on u.unit_uuid = d.unit_uuid
+                 LEFT JOIN city c on u.unit_id = c.unit_id
+        <where>
+            d.id=#{id}
+        </where>
+    </select>
+
+    <select id="getIotCatalog" resultType="com.zdww.agro.iotserver.vo.DeviceTypeDistributeVO">
+        SELECT
+            t.catalog_name,
+            count( 1 ) AS device_num
+        FROM
+            device d
+                LEFT JOIN catalog t ON d.catalog_child = t.catalog_number
+        where d.azwz = #{name}
+        GROUP BY
+            t.catalog_name
+    </select>
+
+    <select id="deviceCatalogNumCount" resultType="com.zdww.agro.iotserver.vo.DeviceCatalogVO">
+        SELECT
+            c.catalog_name as catalogName,
+            a.catalog_child as catalogNumber,
+            a.deviceNum
+        FROM
+            ( SELECT d.catalog_child, count( d.id ) AS deviceNum FROM device d GROUP BY d.catalog_child ) a
+                LEFT JOIN catalog c ON a.catalog_child = c.catalog_number
+    </select>
+
+    <select id="gardenCount" resultType="java.lang.Integer">
+        SELECT
+            count( d.id )
+        FROM
+            device d
+                LEFT JOIN organization o ON d.org_id = o.org_id
+        WHERE
+            o.org_name = #{gardenName};
+    </select>
+
+    <select id="gardenDeviceList" resultType="java.lang.Integer">
+        SELECT
+            d.id
+        FROM
+            device d
+                LEFT JOIN organization o ON d.org_id = o.org_id
+        WHERE
+            o.org_name = #{gardenName}
+          AND d.lastdata IS NOT NULL
+        ORDER BY
+            d.lastdatatime DESC
+            limit 1
+    </select>
+
+</mapper>

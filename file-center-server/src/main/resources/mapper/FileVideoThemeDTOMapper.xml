@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileVideoThemeDTOMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.dto.FileVideoThemeDTO" id="fileVideoThemeDTO">
+        <result property="themeId"    column="theme_id"    />
+        <result property="themeName"    column="theme_name"    />
+        <result property="paraId"    column="para_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="paraName"    column="PARA_NAME"    />
+        <result property="studyLimitDate"    column="study_limit_date"    />
+        <result property="themeDescription"    column="theme_description"    />
+    </resultMap>
+
+
+    <select id="getVideoThemes" resultMap="fileVideoThemeDTO">
+        select
+          *
+        from dfm_file_video_theme t left join sys_parameter p
+        on t.para_id = p.PARA_ID
+        <where>
+            <if test="themeName != null and themeName != ''">
+                and t.theme_name like concat('%', #{themeName}, '%')
+            </if>
+            <if test="paraId != null and paraId != ''">
+                and t.para_id = #{paraId}
+            </if>
+            <if test="createDate != null and createDate != ''">
+                and t.create_time like concat(#{createDate}, '%')
+            </if>
+        </where>
+        order by t.create_time desc
+        <if test="pageSize != 0 and pageStart != null">
+            limit #{pageStart},#{pageSize}
+        </if>
+    </select>
+
+
+</mapper>

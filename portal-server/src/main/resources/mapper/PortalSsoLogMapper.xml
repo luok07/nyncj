@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.portal.mapper.PortalSsoLogMapper">
+    <resultMap id="portalSsoLog" type="com.zdww.agro.portal.model.PortalSsoLog">
+        <id column="id" property="id" />
+        <result column="user_name" property="userName" />
+        <result column="app_name" property="appName" />
+        <result column="app_code" property="appCode" />
+        <result column="click_time" property="clickTime" />
+    </resultMap>
+
+    <insert id="insertPortalSsoLog">
+        INSERT INTO portal_sso_log (
+            user_name,
+            app_name,
+            app_code,
+            click_time
+        )
+        VALUES
+            (#{portalSsoLog.userName},#{portalSsoLog.appName},#{portalSsoLog.appCode},#{portalSsoLog.clickTime})
+    </insert>
+
+    <select id="getServiceRank" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            (
+                SELECT
+                    t.NAME AS appName,
+                    p.app_code as appCode,
+                    count( p.app_code ) AS appYearNum
+                FROM
+                    portal_sso_log p
+                        LEFT JOIN szsn_gateway.t_app t ON p.app_code = t.app_code
+                WHERE
+                    p.click_time LIKE concat(#{day},'%')
+                  AND p.app_code IS NOT NULL
+                GROUP BY
+                    p.app_code,t.name
+            ) a
+        WHERE
+            a.appName IS NOT NULL
+        ORDER BY
+            a.appYearNum DESC
+        limit 10
+    </select>
+
+    <select id="getServiceRankByAppCode" resultType="java.lang.Integer">
+        SELECT
+            count( p.app_code )
+        FROM
+            portal_sso_log p
+        WHERE
+            p.app_code = #{appCode}
+          AND p.click_time LIKE concat(#{day},'%')
+    </select>
+
+    <select id="selectLogNum" resultType="java.lang.Integer">
+        SELECT
+            count(p.id)
+        FROM
+            portal_sso_log p
+    </select>
+</mapper>

@@ -1,0 +1,21 @@
+server:
+  port: 8606
+spring:
+  application:
+    name: iot-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+        #group: GYG_GROUP
+        #namespace: ccaca70e-1567-4c7b-ba09-97de5e50f014
+      config:
+        server-addr: 192.168.10.50:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+#        namespace: 6ef58dc1-68f1-435d-83f5-e1de272d3b36
+
+

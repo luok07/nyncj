@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.message.mapper.MessageCenterMapper">
+    
+    <resultMap type="MessageCenter" id="MessageCenterResult">
+        <result property="messageId"    column="message_id"    />
+        <result property="messageTitle"    column="message_title"    />
+        <result property="messageContent"    column="message_content"    />
+        <result property="messageType"    column="message_type"    />
+        <result property="receiver"    column="receiver"    />
+        <result property="phone"    column="phone"    />
+        <result property="emailAddress"    column="email_address"    />
+        <result property="sendNum"    column="send_num"    />
+        <result property="sendDate"    column="send_date"    />
+        <result property="sendState"    column="send_state"    />
+        <result property="sendMethod"    column="send_method"    />
+        <result property="appName"    column="app_name"    />
+        <result property="appId"    column="app_id"    />
+    </resultMap>
+
+    <sql id="selectMessageCenterVo">
+        select message_id, message_title, message_content, message_type, receiver, phone, email_address, send_num, send_date, send_state, send_method, app_name, app_id from dfm_message_center
+    </sql>
+
+    <select id="selectMessageCenterList" parameterType="MessageCenter" resultMap="MessageCenterResult">
+        <include refid="selectMessageCenterVo"/>
+        <where>  
+            <if test="messageTitle != null  and messageTitle != ''"> and message_title = #{messageTitle}</if>
+            <if test="messageContent != null  and messageContent != ''"> and message_content = #{messageContent}</if>
+            <if test="messageType != null  and messageType != ''"> and message_type = #{messageType}</if>
+            <if test="receiver != null  and receiver != ''"> and receiver = #{receiver}</if>
+            <if test="phone != null  and phone != ''"> and phone = #{phone}</if>
+            <if test="emailAddress != null  and emailAddress != ''"> and email_address = #{emailAddress}</if>
+            <if test="sendNum != null "> and send_num = #{sendNum}</if>
+            <if test="sendDate != null "> and send_date = #{sendDate}</if>
+            <if test="sendState != null  and sendState != ''"> and send_state = #{sendState}</if>
+            <if test="sendMethod != null  and sendMethod != ''"> and send_method = #{sendMethod}</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat('%', #{appName}, '%')</if>
+            <if test="appId != null  and appId != ''"> and app_id = #{appId}</if>
+        </where>
+    </select>
+    
+    <select id="selectMessageCenterById" parameterType="Long" resultMap="MessageCenterResult">
+        <include refid="selectMessageCenterVo"/>
+        where message_id = #{messageId}
+    </select>
+        
+    <insert id="insertMessageCenter" parameterType="MessageCenter" useGeneratedKeys="true" keyProperty="messageId">
+        insert into dfm_message_center
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="messageTitle != null">message_title,</if>
+            <if test="messageContent != null">message_content,</if>
+            <if test="messageType != null">message_type,</if>
+            <if test="receiver != null">receiver,</if>
+            <if test="phone != null">phone,</if>
+            <if test="emailAddress != null">email_address,</if>
+            <if test="sendNum != null">send_num,</if>
+            <if test="sendDate != null">send_date,</if>
+            <if test="sendState != null">send_state,</if>
+            <if test="sendMethod != null">send_method,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="appId != null">app_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="messageTitle != null">#{messageTitle},</if>
+            <if test="messageContent != null">#{messageContent},</if>
+            <if test="messageType != null">#{messageType},</if>
+            <if test="receiver != null">#{receiver},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="emailAddress != null">#{emailAddress},</if>
+            <if test="sendNum != null">#{sendNum},</if>
+            <if test="sendDate != null">#{sendDate},</if>
+            <if test="sendState != null">#{sendState},</if>
+            <if test="sendMethod != null">#{sendMethod},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="appId != null">#{appId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMessageCenter" parameterType="MessageCenter">
+        update dfm_message_center
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="messageTitle != null">message_title = #{messageTitle},</if>
+            <if test="messageContent != null">message_content = #{messageContent},</if>
+            <if test="messageType != null">message_type = #{messageType},</if>
+            <if test="receiver != null">receiver = #{receiver},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="emailAddress != null">email_address = #{emailAddress},</if>
+            <if test="sendNum != null">send_num = #{sendNum},</if>
+            <if test="sendDate != null">send_date = #{sendDate},</if>
+            <if test="sendState != null">send_state = #{sendState},</if>
+            <if test="sendMethod != null">send_method = #{sendMethod},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="appId != null">app_id = #{appId},</if>
+        </trim>
+        where message_id = #{messageId}
+    </update>
+
+    <delete id="deleteMessageCenterById" parameterType="Long">
+        delete from dfm_message_center where message_id = #{messageId}
+    </delete>
+
+    <delete id="deleteMessageCenterByIds" parameterType="String">
+        delete from dfm_message_center where message_id in 
+        <foreach item="messageId" collection="array" open="(" separator="," close=")">
+            #{messageId}
+        </foreach>
+    </delete>
+    <select id="selectMessageCenterEmailAddress" parameterType="String" resultType="java.lang.Integer">
+        SELECT count(${file_name}) FROM `dfm_message_center` where ${file_name} = #{emailAddress}
+    </select>
+
+
+
+    <select id="selectMessageByIdList" parameterType="MessageCenter" resultMap="MessageCenterResult">
+        ${sql}
+    </select>
+    <update id="bachUpdateMessageCenter" parameterType="String">
+        update dfm_message_center set send_state = #{sendState}
+        where message_id in
+        <foreach item="messageId" collection="array" open="(" separator="," close=")">
+            #{messageId}
+        </foreach>
+    </update>
+
+    <select id="getMouthDataEm" parameterType="String" resultType="java.util.Map">
+        SELECT
+            COUNT( IF(month(send_date)='1',month(send_date),null) ) '1',
+            COUNT( IF(month(send_date)='2',month(send_date),null) ) '2',
+            COUNT( IF(month(send_date)='3',month(send_date),null) ) '3',
+            COUNT( IF(month(send_date)='4',month(send_date),null) ) '4',
+            COUNT( IF(month(send_date)='5',month(send_date),null) ) '5',
+            COUNT( IF(month(send_date)='6',month(send_date),null) ) '6',
+            COUNT( IF(month(send_date)='7',month(send_date),null) ) '7',
+            COUNT( IF(month(send_date)='8',month(send_date),null) ) '8',
+            COUNT( IF(month(send_date)='9',month(send_date),null) ) '9',
+            COUNT( IF(month(send_date)='10',month(send_date),null) ) '10',
+            COUNT( IF(month(send_date)='11',month(send_date),null) ) '11',
+            COUNT( IF(month(send_date)='12',month(send_date),null) ) '12'
+        FROM dfm_message_center
+        WHERE message_type=#{type}
+        and YEAR(send_date) = #{year}
+    </select>
+
+    <select id="getAppDataList" parameterType="String" resultType="java.util.HashMap">
+        SELECT COUNT(0) value,app_name name FROM dfm_message_center GROUP BY app_name
+    </select>
+
+</mapper>
+
+
+

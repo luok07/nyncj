@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DfmDesensitizationRuleMapper">
+    
+    <resultMap type="DfmDesensitizationRule" id="DfmDesensitizationRuleResult">
+        <result property="id"    column="id"    />
+        <result property="ruleCode"    column="rule_code"    />
+        <result property="ruleContent"    column="rule_content"    />
+    </resultMap>
+
+    <sql id="selectDfmDesensitizationRuleVo">
+        select id, rule_code, rule_content from dfm_desensitization_rule
+    </sql>
+
+    <select id="selectDfmDesensitizationRuleList" parameterType="DfmDesensitizationRule" resultMap="DfmDesensitizationRuleResult">
+        <include refid="selectDfmDesensitizationRuleVo"/>
+        <where>  
+            <if test="ruleCode != null  and ruleCode != ''"> and rule_code = #{ruleCode}</if>
+            <if test="ruleContent != null  and ruleContent != ''"> and rule_content = #{ruleContent}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmDesensitizationRuleById" parameterType="Long" resultMap="DfmDesensitizationRuleResult">
+        <include refid="selectDfmDesensitizationRuleVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmDesensitizationRule" parameterType="DfmDesensitizationRule" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_desensitization_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleCode != null">rule_code,</if>
+            <if test="ruleContent != null">rule_content,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleCode != null">#{ruleCode},</if>
+            <if test="ruleContent != null">#{ruleContent},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmDesensitizationRule" parameterType="DfmDesensitizationRule">
+        update dfm_desensitization_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ruleCode != null">rule_code = #{ruleCode},</if>
+            <if test="ruleContent != null">rule_content = #{ruleContent},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmDesensitizationRuleById" parameterType="Long">
+        delete from dfm_desensitization_rule where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmDesensitizationRuleByIds" parameterType="String">
+        delete from dfm_desensitization_rule where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

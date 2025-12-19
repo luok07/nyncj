@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.iotserver.mapper.DepartmentMapper">
+
+
+    <select id="dataUnit" resultType="com.zdww.agro.iotserver.entity.Department">
+        SELECT
+            t.*
+        FROM
+            device d
+                LEFT JOIN department t ON d.unit_uuid = t.unit_uuid
+        GROUP BY
+            d.unit_uuid
+    </select>
+</mapper>

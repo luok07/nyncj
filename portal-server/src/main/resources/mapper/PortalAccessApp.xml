@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.portal.mapper.PortalAccessAppMapper">
+    <resultMap id="appId" type="com.zdww.agro.portal.model.PortalAccessApp">
+        <id column="APP_ID" property="appId" />
+        <result column="ACCOUNT_ID" property="accountId" />
+        <result column="APP_NAME" property="appName" />
+        <result column="APP_ICON" property="appIcon" />
+        <result column="APP_SORT" property="appSort" />
+        <result column="APP_STATE" property="appState" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="APP_URL" property="appUrl" />
+        <result column="APP_URL" property="appUrl" />
+        <result column="CLIENT_ID" property="clientId" />
+        <result column="WEB_SERVER_REDIRECT_URI" property="webServerRedirectUri" />
+        <result column="ACCOUNT_SOURCE" property="accountSource" />
+    </resultMap>
+
+    <!--根据accountId获取应用-->
+    <select id="getAuthrizeApplication" resultType="java.util.Map">
+        SELECT
+            st.app_code as APP_CODE,st.`name`,st.short_name,st.client_id,st.web_server_redirect_uri,st.discription,st.icon_path,st.app_type,st.is_direct_visit
+        FROM
+            szsn_gateway.t_app st
+        RIGHT JOIN (
+            SELECT
+                t.APP_CODE
+            FROM
+                (
+                    SELECT
+                        m.APP_CODE
+                    FROM
+                        sync_acct_rel r
+                    LEFT JOIN sys_account_middle m ON r.SYNC_USER_ACCT_ID = m.SYNC_USER_ACCT_ID
+                    LEFT JOIN szsn_gateway.t_app a ON m.APP_CODE = a.APP_CODE
+                    WHERE
+                        r.USER_ACCT_ID = #{userAcctId}
+                    UNION
+                        SELECT
+                            sm.APP_CODE
+                        FROM
+                            sys_account_middle sm
+                        LEFT JOIN szsn_gateway.t_app a ON sm.APP_CODE = a.APP_CODE
+                        WHERE
+                            sm.SYNC_USER_ACCT_ID = #{userAcctId}
+                        UNION
+                            SELECT
+                                r.APP_CODE
+                            FROM
+                                sys_acct_application_rel r
+                            LEFT JOIN szsn_gateway.t_app a ON r.APP_CODE = a.APP_CODE
+                            WHERE
+                                r.USER_ACCT_ID = #{userAcctId}
+                            AND a.id IS NOT NULL
+                ) t
+            GROUP BY
+                t.APP_CODE
+        ) tt ON st.app_code = tt.APP_CODE
+        <where>
+            <if test="appType != null and appType != '' ">
+                st.app_type=#{appType}
+            </if>
+        </where>
+        ORDER BY st.sort
+    </select>
+
+    <select id="getAppAllByAccount" resultType="java.util.Map" parameterType="java.lang.String">
+        SELECT
+          tp.name as APP_NAME,tp.short_name,t.APP_SORT,t.APP_CODE,tp.client_id,tp.web_server_redirect_uri,tp.app_type,tp.is_direct_visit
+        FROM (
+            select * from portal_access_app
+            where APP_STATE = '1'
+            <if test="accountId != null and accountId != '' ">
+                and ACCOUNT_ID = #{accountId}
+            </if>
+            UNION
+                select a.*
+                from portal_access_app a
+                left join sync_acct_rel r on a.ACCOUNT_ID = r.SYNC_USER_ACCT_ID
+                where a.APP_STATE = '1'
+                <if test="accountId != null and accountId != '' ">
+                    and r.USER_ACCT_ID = #{accountId}
+                </if>
+        ) t left join szsn_gateway.t_app tp on t.APP_CODE=tp.app_code
+        ORDER BY t.APP_SORT
+    </select>
+
+    <update id="editAccessAppState" parameterType="java.lang.String">
+        update portal_access_app set APP_STATE = #{state}
+        <if test="appCode != null and appCode != '' ">
+            where APP_CODE = #{appCode}
+        </if>
+        <if test="userActId != null and userActId != '' ">
+            and ACCOUNT_ID = #{userActId}
+        </if>
+    </update>
+
+    <select id="getAppByCode" resultType="java.util.Map">
+        select * from portal_access_app
+        where 1 = 1
+        <if test="userActId != null and userActId != '' ">
+            and ACCOUNT_ID = #{userActId}
+        </if>
+        <if test="appCode != null and appCode != '' ">
+            and APP_CODE = #{appCode}
+        </if>
+        ORDER BY APP_SORT
+    </select>
+
+    <update id="updateSort" parameterType="java.lang.String">
+        update portal_access_app set APP_SORT = #{appSort}
+        <if test="appCode != null and appCode != '' ">
+            where APP_CODE = #{appCode}
+        </if>
+        <if test="userActId != null and userActId != '' ">
+            and ACCOUNT_ID = #{userActId}
+        </if>
+    </update>
+
+    <select id="getAccountByUserId" resultType="java.lang.String">
+        SELECT
+            t.LOGIN_ACCOUNT
+        FROM
+            sys_account t
+        WHERE
+            t.USER_ACCT_ID = #{userActId}
+    </select>
+</mapper>

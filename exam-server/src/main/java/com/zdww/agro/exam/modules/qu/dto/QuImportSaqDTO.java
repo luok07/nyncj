@@ -1,0 +1,33 @@
+/*
+ * Copyright (c) 1998, 2018, GSWW and/or its affiliates. All rights reserved.
+ * GSWW PROPRIETARY/CONFIDENTIAL. Use is subject to license terms.
+ *
+ */
+package com.zdww.agro.exam.modules.qu.dto;
+
+import com.zdww.agro.exam.core.utils.easyexcel.BaseEntity;
+import com.zdww.agro.exam.core.utils.excel.annotation.ExcelField;
+import lombok.Data;
+
+/*
+ * <p>szsn-parent-QuImportDto</p>
+ * <p></p>
+ *
+ * @author mjl
+ * @create 2022-10-31 2:03
+ *
+ */
+@Data
+public class QuImportSaqDTO extends BaseEntity {
+
+    private static final long serialVersionUID = 1L;
+
+    @ExcelField(title="题目序号", align=2, sort=1)
+    private String no;
+
+    @ExcelField(title="题目内容", align=2, sort=2)
+    private String qContent;
+
+    @ExcelField(title="参考答案", align=2, sort=3)
+    private String aContent;
+}

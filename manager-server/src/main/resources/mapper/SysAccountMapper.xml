@@ -1,0 +1,755 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysAccountDao">
+    <resultMap id="accountMap" type="com.zdww.agro.manager.model.SysAccount">
+        <id column="USER_ACCT_ID" property="userAcctId" />
+        <result column="LOGIN_ACCOUNT" property="loginAccount" />
+        <result column="LOGIN_PASSWORD" property="loginPassword" />
+        <result column="USER_NAME" property="userName" />
+        <result column="USER_TYPE" property="userType" />
+        <result column="USER_SEX" property="userSex" />
+        <result column="USER_BIRTHDAY" property="userBirthday" />
+        <result column="USER_POSITION" property="userPosition" />
+        <result column="USER_TELE" property="userTele" />
+        <result column="USER_EMAIL" property="userEmail" />
+        <result column="USER_STATE" property="userState" />
+        <result column="DEL_STATE" property="delState" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="CREATE_TIME" property="createTime" />
+        <!-- 单个对象的关联是通过association元素来定义的 -->
+        <collection property="sysRoles" ofType="com.zdww.agro.manager.model.SysRole">
+            <id column="ROLE_ID" property="roleId"/>
+            <result column="ROLE_NAME" property="roleName"/>
+            <result column="ROLE_DESC" property="roleDescription"/>
+            <result column="ROLE_STATE" property="roleState"/>
+            <result column="ROLE_CODE" property="roleCode"/>
+        </collection>
+        <collection property="sysAccountMiddles" ofType="com.zdww.agro.manager.model.SysAccountMiddle">
+            <id column="SYNC_USER_ACCT_ID" property="syncUserAcctId" />
+            <result column="SYNC_LOGIN_ACCOUNT" property="syncLoginAccount" />
+            <result column="SYNC_LOGIN_PASSWORD" property="syncLoginPassword" />
+            <result column="SYNC_USER_NAME" property="syncUserName" />
+            <result column="SYNC_USER_SEX" property="syncUserSex" />
+            <result column="SYNC_USER_BIRTHDAY" property="syncUserBirthday" />
+            <result column="SYNC_USER_TELE" property="syncUserTele" />
+            <result column="SYNC_USER_EMAIL" property="syncUserEmail" />
+        </collection>
+        <collection property="applicationEntities" ofType="com.zdww.agro.manager.model.ApplicationEntity">
+            <id column="id" property="id" />
+            <result column="name" property="appName" />
+            <result column="app_code" property="appCode" />
+        </collection>
+        <collection property="mechanismEntities" ofType="com.zdww.agro.manager.model.SysMechanismEntity">
+            <id column="MECHANISM_ID" property="mechanismId" />
+            <result column="MECHANISM_NAME" property="mechanismName" />
+            <result column="MECHANISM_CODE" property="mechanismCode" />
+            <result column="AREA_CODE" property="areaCode" />
+            <result column="PARENT_MECHANISM_CODE" property="parentMechanismCode" />
+            <result column="MECHANISM_STATE" property="mechanismState" />
+            <result column="MECHANISM_SEQ" property="mechanismSeq" />
+            <result column="OPE_ACCT_ID" property="opeAcctId" />
+        </collection>
+    </resultMap>
+
+    <!--根据登录账号获取用户信息-->
+    <select id="getSysAccountByLoginAccount" resultType="java.util.HashMap">
+        SELECT
+            t.USER_ACCT_ID AS 'userAcctId',
+            t.LOGIN_ACCOUNT AS 'loginAccount',
+            t.LOGIN_PASSWORD AS 'loginPassword',
+            t.USER_NAME AS 'userName',
+            t.USER_SEX AS 'userSex',
+            t.USER_TELE AS 'userTel',
+            t.USER_EMAIL AS 'userEmail',
+            t.USER_POSITION AS 'userPosition',
+            t.USER_TYPE AS 'userType',
+            ai.area_code AS 'areaCode',
+            ai.area_level as 'areaLevel'
+        FROM
+            sys_account t
+        LEFT JOIN sys_account_area_rel a ON t.USER_ACCT_ID = a.USER_ACCT_ID
+        LEFT JOIN sys_area_info ai ON a.AREA_ID = ai.area_id
+        WHERE t.LOGIN_ACCOUNT = #{loginAccount}
+        AND USER_STATE = '1'
+    </select>
+
+
+    <select id="getSysAccountByUserAcctId" resultType="java.util.HashMap">
+        SELECT
+            t.USER_ACCT_ID AS 'userAcctId',
+                t.LOGIN_ACCOUNT AS 'loginAccount',
+                t.LOGIN_PASSWORD AS 'loginPassword',
+                t.USER_NAME AS 'userName',
+                t.USER_SEX AS 'userSex',
+                t.USER_TELE AS 'userTel',
+                t.USER_EMAIL AS 'userEmail',
+                t.USER_POSITION AS 'userPosition',
+                t.USER_TYPE AS 'userType',
+                ai.area_code AS 'areaCode',
+                ai.area_name AS 'areaName'
+        FROM
+            sys_account t
+                LEFT JOIN sys_account_area_rel a ON t.USER_ACCT_ID = a.USER_ACCT_ID
+                LEFT JOIN sys_area_info ai ON a.AREA_ID = ai.area_id
+        WHERE t.USER_ACCT_ID = #{userAcctId}
+          AND USER_STATE = '1'
+    </select>
+
+    <!--用户登陆-->
+    <select id="getSysAccountByLoginName" resultType="java.util.HashMap">
+        SELECT
+        t.USER_ACCT_ID  AS 'userAcctId',
+        t.LOGIN_ACCOUNT AS 'loginAccount',
+        t.LOGIN_PASSWORD AS 'loginPassword',
+        t.USER_NAME     AS 'userName',
+        t.USER_SEX      AS 'userSex',
+        t.USER_TELE     AS 'userTel',
+        t.USER_EMAIL    AS 'userEmail',
+        t.USER_POSITION AS 'userPosition'
+        FROM sys_account t
+        <where>
+            t.LOGIN_ACCOUNT = #{loginName} AND USER_STATE = '1'
+        </where>
+    </select>
+
+    <select id="getAccountByloginAccountAndAppCode" resultType="java.util.HashMap">
+        SELECT
+            t.SYNC_USER_ACCT_ID AS 'userAcctId',
+            t.SYNC_LOGIN_ACCOUNT AS 'loginAccount',
+            t.SYNC_LOGIN_PASSWORD AS 'loginPassword',
+            t.SYNC_USER_NAME AS 'userName',
+            t.SYNC_USER_SEX AS 'userSex',
+            t.SYNC_USER_TELE AS 'userTel',
+            t.SYNC_USER_EMAIL AS 'userEmail',
+            t.SYNC_USER_POSITION AS 'userPosition'
+        FROM
+            sys_account_middle t
+        WHERE
+            t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+        AND t.APP_CODE = #{appCode}
+    </select>
+    <select id="getSysAccountMiddleByLoginAccount" resultType="java.util.HashMap">
+        SELECT
+            a.SYNC_USER_ACCT_ID AS userAcctId,
+            a.SYNC_LOGIN_ACCOUNT AS loginAccount,
+            a.SYNC_LOGIN_PASSWORD AS loginPassword
+        FROM
+            sys_account_middle a
+        WHERE
+            a.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+
+    <!--密码初始化-->
+    <update id="resetPassword">
+        UPDATE sys_account SET
+        LOGIN_PASSWORD = #{dataMap.newPwd}
+        <where>
+            1=1
+            <if test="dataMap.userAcctIds!=null">
+                and USER_ACCT_ID in
+                <foreach collection="dataMap.userAcctIds" open="(" close=")" separator="," item="userAcctId" index="index">
+                    #{userAcctId}
+                </foreach>
+            </if>
+
+        </where>
+    </update>
+
+    <!--新增账户信息-->
+    <insert id="addAccount">
+        INSERT INTO sys_account
+        (USER_ACCT_ID,LOGIN_ACCOUNT,LOGIN_PASSWORD,USER_NAME,USER_SEX,USER_POSITION,
+        USER_TELE,USER_EMAIL,USER_STATE,CREATE_TIME,USER_TYPE,DEL_STATE)
+        VALUES
+        (#{sysAccount.userAcctId},
+        #{sysAccount.loginAccount},
+        #{sysAccount.loginPassword},
+        #{sysAccount.userName},
+        #{sysAccount.userSex},
+        #{sysAccount.userPosition},
+        #{sysAccount.userTele},
+        #{sysAccount.userEmail},
+        #{sysAccount.userState},
+        #{sysAccount.createTime},
+        #{sysAccount.userType},
+        #{sysAccount.delState})
+    </insert>
+
+    <!--更新账户信息-->
+    <update id="updateAccount">
+        UPDATE sys_account SET
+        LOGIN_ACCOUNT = #{sysAccount.loginAccount},
+        USER_NAME = #{sysAccount.userName},
+        USER_SEX = #{sysAccount.userSex},
+        USER_POSITION = #{sysAccount.userPosition},
+        USER_TELE = #{sysAccount.userTele},
+        USER_EMAIL = #{sysAccount.userEmail},
+        UPDATE_TIME = #{sysAccount.updateTime}
+        <if test="sysAccount.userType != null and sysAccount.userType.length() > 0">
+            ,USER_TYPE = #{sysAccount.userType}
+        </if>
+        <if test="sysAccount.delState != null and sysAccount.delState.length() > 0">
+            ,DEL_STATE = #{sysAccount.delState}
+        </if>
+        <where>
+            USER_ACCT_ID = #{sysAccount.userAcctId}
+        </where>
+    </update>
+
+    <!-- 获取账户列表 -->
+    <select id="accountList" resultMap="accountMap">
+        SELECT
+           a.*,
+           d.*,
+           s.*,
+           am.*,
+           ap.id,
+           ap.name,
+           ap.app_code AS appCode
+
+        FROM sys_account a LEFT JOIN sys_account_mechanism_rel mr ON a.USER_ACCT_ID = mr.USER_ACCT_ID
+        LEFT JOIN sys_mechanism d ON mr.MECHANISM_ID = d.MECHANISM_ID
+        LEFT JOIN sys_role_acct_rel r ON a.USER_ACCT_ID= r.USER_ACCT_ID
+        LEFT JOIN sys_role s ON r.ROLE_ID=s.ROLE_ID
+        LEFT JOIN sync_acct_rel ar ON a.USER_ACCT_ID=ar.USER_ACCT_ID
+        LEFT JOIN sys_account_middle am ON ar.SYNC_USER_ACCT_ID=am.SYNC_USER_ACCT_ID
+        LEFT JOIN sys_acct_application_rel rel ON a.USER_ACCT_ID = rel.USER_ACCT_ID
+        LEFT JOIN szsn_gateway.t_app ap ON rel.APP_CODE = ap.app_code
+        WHERE a.USER_ACCT_ID IN ( SELECT tt.USER_ACCT_ID FROM (
+        SELECT t.USER_ACCT_ID FROM sys_account t
+            WHERE
+                t.DEL_STATE = '0'
+                <if test="loginAccount != null and loginAccount.length() > 0">
+                    AND t.LOGIN_ACCOUNT LIKE concat(concat('%',#{loginAccount}),'%')
+                </if>
+                <if test="userName != null and userName.length() > 0">
+                    AND t.USER_NAME LIKE concat(concat('%',#{userName}),'%')
+                </if>
+                <if test="userState != null and userState.length() > 0">
+                    AND t.USER_STATE = #{userState}
+                </if>
+            ORDER BY t.CREATE_TIME DESC
+            <if test="pageSize != 0 and start != null ">
+                limit #{start},#{pageSize}
+            </if>
+        ) tt)
+
+    </select>
+
+    <select id="getAccountOne" resultMap="accountMap">
+        select * from sys_account a
+        <where>
+            a.DEL_STATE = '0'
+            <if test="loginAccount != null and loginAccount.length() > 0">
+                and a.LOGIN_ACCOUNT = #{loginAccount}
+            </if>
+            <if test="userAcctId != null and userAcctId.length() > 0">
+                and a.USER_ACCT_ID = #{userAcctId}
+            </if>
+            <if test="userName != null and userName.length() > 0">
+                and a.USER_NAME = #{userName}
+            </if>
+        </where>
+    </select>
+
+    <select id="getPicId" resultType="string">
+        SELECT
+            PICID
+        FROM
+            sys_account
+        WHERE
+           USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <update id="putPicId">
+        UPDATE
+            sys_account
+        SET
+        PICID = #{id}
+        WHERE
+        USER_ACCT_ID = #{userAcctId}
+    </update>
+
+    <!-- 获取账户列表的总量 -->
+    <select id="accountSize" resultType="Integer">
+        select
+            count(*)
+        FROM sys_account a LEFT JOIN sys_mechanism d ON a.MECHANISM_ID = d.MECHANISM_ID
+        LEFT JOIN sys_application s on a.APPLICATION_ID = s.APPLICATION_ID
+        <where>
+            <if test="loginAccount != null and loginAccount.length() > 0">
+                AND a.LOGIN_ACCOUNT LIKE concat(concat('%',#{loginAccount}),'%')
+            </if>
+            <if test="mechanismId != null and mechanismId.length() > 0">
+                AND a.MECHANISM_ID = #{mechanismId}
+            </if>
+            <if test="userState != null and userState.length() > 0">
+                AND a.USER_STATE = #{userState}
+            </if>
+            <if test="applicationName != null and applicationName.length() > 0">
+                AND s.APPLICATION_NAME LIKE concat(concat('%',#{applicationName}),'%')
+            </if>
+        </where>
+    </select>
+
+    <!--修改密码-->
+    <update id="editPassword" parameterType="String">
+        UPDATE sys_account SET
+        LOGIN_PASSWORD = #{newPwd}
+        <where>
+            USER_ACCT_ID = #{userAcctId}
+        </where>
+    </update>
+
+    <update id="syncPasswordEdit" parameterType="String">
+        UPDATE sys_account_middle SET
+        SYNC_LOGIN_PASSWORD = #{newPwd}
+        <where>
+            SYNC_USER_ACCT_ID = #{userAcctId}
+        </where>
+    </update>
+
+    <!--修改密码-->
+    <select id="findAccountByPhone" parameterType="String" resultType="java.util.HashMap">
+        SELECT * FROM sys_account
+        <where>
+            USER_TELE = #{phone}
+        </where>
+    </select>
+    <!--修改密码-->
+    <select id="findAccountByEmail" parameterType="String" resultType="java.util.HashMap">
+        SELECT * FROM sys_account
+        <where>
+            USER_EMAIL = #{email}
+        </where>
+    </select>
+
+    <!--通过账户id查询账号信息-->
+    <select id="findByUserAcctId" parameterType="String" resultMap="accountMap">
+        SELECT * FROM sys_account
+        <where>
+            <if test="userAcctId != null and userAcctId.length() > 0">
+                USER_ACCT_ID = #{userAcctId}
+            </if>
+        </where>
+    </select>
+
+    <!--启用账户信息-->
+    <update id="startAccount" parameterType="String">
+        UPDATE sys_account SET
+        USER_STATE = '1'
+        <where>
+            <if test="userAcctId != null and userAcctId.length() > 0">
+                USER_ACCT_ID = #{userAcctId}
+            </if>
+        </where>
+    </update>
+
+    <!--停用账户信息-->
+    <update id="stopAccount" parameterType="String">
+        UPDATE sys_account SET
+        USER_STATE = '0'
+        <where>
+            <if test="userAcctId != null and userAcctId.length() > 0">
+                USER_ACCT_ID = #{userAcctId}
+            </if>
+        </where>
+    </update>
+
+    <!--删除账号信息-->
+    <delete id="deleteAccount">
+        DELETE FROM sys_account
+        <where>
+            USER_ACCT_ID = #{sysAccount.userAcctId}
+        </where>
+    </delete>
+
+    <!--根据userAcctId删除账号信息-->
+    <delete id="deleteByUserAcctId">
+        DELETE FROM sys_account
+        <where>
+            USER_ACCT_ID = #{userAcctId}
+        </where>
+    </delete>
+
+    <delete id="deleteAcctMechanism">
+        DELETE FROM sys_account_mechanism_rel
+        where USER_ACCT_ID = #{userAcctId}
+    </delete>
+    <!--获取用户有登陆权限的系统主键-->
+    <select id="getPlatId" resultType="java.lang.String">
+        SELECT
+	    p.PLAT_ID as 'platId'
+        FROM
+	    sys_account a
+        LEFT JOIN sys_role_acct_rel r ON a.USER_ACCT_ID = r.USER_ACCT_ID
+        LEFT JOIN sys_role_plat_rel p ON r.ROLE_ID = p.ROLE_ID
+        WHERE
+	    a.LOGIN_ACCOUNT = #{loginAccount}
+	    and a.USER_STATE='1'
+    </select>
+
+    <!--根据机构主键查询用户信息-->
+    <select id="findByMechanismId" parameterType="String" resultType="java.util.HashMap">
+        SELECT
+           a.*
+        FROM
+           sys_account a
+        LEFT JOIN sys_account_mechanism_rel mr ON a.USER_ACCT_ID = mr.USER_ACCT_ID
+        <where>
+            <if test="mechanismId != null and mechanismId.length() > 0">
+                mr.MECHANISM_ID = #{mechanismId}
+            </if>
+        </where>
+    </select>
+    <select id="checkLoginAccount" resultType="java.lang.Integer">
+        select count(*) from sys_account
+        <where>
+            <if test="loginAccount != null and loginAccount.length() > 0">
+                LOGIN_ACCOUNT = #{loginAccount}
+            </if>
+        </where>
+    </select>
+
+    <select id="getApplicationAcct" resultType="java.util.HashMap">
+        SELECT
+            m.LOGIN_ACCOUNT AS loginAccount,
+            m.USER_ACCT_ID AS userAcctId,
+            m.USER_NAME AS userName
+        FROM
+            sys_account_middle m
+    </select>
+
+
+    <insert id="saveBindAccount" parameterType="String">
+        <selectKey keyProperty="acctRelId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+        INSERT INTO sys_account_rel
+        (ACCT_REL_ID,USER_ACCT_ID,SYNC_ACCT_ID)
+        VALUES
+        (#{acctRelId},#{userAcctId},#{syncAcctId})
+    </insert>
+
+    <select id="getBindAccount" resultType="java.util.HashMap">
+        SELECT
+            m.USER_ACCT_ID AS syncAcctId,
+            m.USER_NAME AS syncUserName,
+            m.LOGIN_ACCOUNT AS syncLoginAccount
+        FROM
+            sys_account_rel t
+        LEFT JOIN sys_account_middle m ON t.SYNC_ACCT_ID = m.USER_ACCT_ID
+        WHERE
+            t.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getApplicationInfoList" resultType="java.util.HashMap" >
+        SELECT
+            name AS appName,
+            app_code AS appCode
+        FROM
+            szsn_gateway.t_app
+        WHERE del_flag = '0'
+        AND status = '0'
+    </select>
+
+    <select id="getAccountList" resultType="java.util.HashMap">
+        SELECT DISTINCT
+            a.USER_ACCT_ID AS userAcctId,
+            t.USER_ID as userId,
+            a.USER_NAME AS userName,
+            a.LOGIN_ACCOUNT AS loginAccount,
+            a.LOGIN_PASSWORD AS loginPassword,
+            a.USER_TYPE AS userType,
+            a.USER_STATE AS userState,
+            a.CREATE_TIME AS createTime,
+            a.UPDATE_TIME AS updateTime,
+            a.USER_TELE AS userTele,
+            a.USER_EMAIL AS userEmail,
+            a.USER_SEX AS userSex,
+            a.USER_POSITION AS userPosition
+        FROM
+            sys_account a
+        LEFT JOIN sys_account_mechanism_rel mr ON a.USER_ACCT_ID = mr.USER_ACCT_ID
+        LEFT JOIN sys_role_acct_rel r ON a.USER_ACCT_ID = r.USER_ACCT_ID
+        LEFT JOIN sys_acct_application_rel rel ON a.USER_ACCT_ID = rel.USER_ACCT_ID
+        LEFT JOIN sys_account_middle t on a.LOGIN_ACCOUNT=t.SYNC_LOGIN_ACCOUNT
+        <where>
+            <if test="appCode != null and appCode.length() > 0">
+                AND rel.APP_CODE = #{appCode}
+            </if>
+            <if test="mechanismId != null and mechanismId.length() > 0">
+                AND mr.MECHANISM_ID = #{mechanismId}
+            </if>
+            <if test="roleId != null and roleId.length() > 0">
+                AND r.ROLE_ID = #{roleId}
+            </if>
+            <if test="createDate != null and createDate.length() > 0">
+                AND (a.CREATE_TIME LIKE concat(#{createDate},'%') OR a.UPDATE_TIME LIKE concat(#{createDate},'%'))
+            </if>
+        </where>
+    </select>
+    <select id="getSyncAccountList" resultType="java.util.HashMap">
+        SELECT
+            t.APP_CODE AS appCode,
+            t.SYNC_USER_ACCT_ID AS userAcctId,
+            t.SYNC_LOGIN_ACCOUNT AS loginAccount,
+            t.SYNC_USER_NAME AS userName,
+            t.SYNC_LOGIN_PASSWORD AS loginPassword,
+            t.SYNC_USER_SEX AS userSex,
+            t.SYNC_USER_TELE AS userTel,
+            t.SYNC_USER_EMAIL AS userEmail,
+            t.CREATE_TIME AS createTime
+        FROM
+            sys_account_middle t
+        WHERE
+            t.APP_CODE = #{appCode}
+        <if test="createDate != null and createDate.length() > 0">
+            AND (t.CREATE_TIME like concat('%',#{createDate},'%') OR t.UPDATE_TIME like concat('%',#{createDate},'%'))
+        </if>
+    </select>
+
+    <select id="getAccountByAppCodeAndCreateDate" resultType="java.util.HashMap">
+        SELECT DISTINCT
+            a.USER_ACCT_ID AS userAcctId,
+            a.USER_NAME AS userName,
+            a.LOGIN_ACCOUNT AS loginAccount,
+            a.LOGIN_PASSWORD AS loginPassword,
+            a.USER_TYPE AS userType,
+            a.USER_STATE AS userState,
+            a.CREATE_TIME AS createTime,
+            a.UPDATE_TIME AS updateTime,
+            a.USER_TELE AS userTele,
+            a.USER_EMAIL AS userEmail,
+            a.USER_SEX AS userSex,
+            a.USER_POSITION AS userPosition
+        FROM
+            sys_account a
+        WHERE
+            a.APP_CODE = #{appCode}
+        <if test="createDate != null and createDate.length() > 0">
+            AND ( a.CREATE_TIME LIKE concat('%',#{createDate},'%') OR a.UPDATE_TIME LIKE concat('%',#{createDate},'%') )
+        </if>
+    </select>
+    <select id="getSyncAccountOne" resultType="java.util.HashMap">
+        SELECT
+            t.APP_CODE AS appCode,
+            t.SYNC_USER_ACCT_ID AS userId,
+            t.SYNC_LOGIN_ACCOUNT AS loginAccount,
+            t.SYNC_USER_NAME AS userName,
+            t.SYNC_LOGIN_PASSWORD AS loginPassword,
+            t.SYNC_USER_SEX AS userSex,
+            t.SYNC_USER_TELE AS userTel,
+            t.SYNC_USER_EMAIL AS userEmail,
+            t.CREATE_TIME AS createTime
+        FROM
+            sys_account_middle t
+        WHERE
+            t.APP_CODE = #{appCode}
+        AND t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+
+    <delete id="deleteUser">
+        DELETE
+        FROM
+            sys_account_middle
+        WHERE
+            APP_CODE = #{appCode}
+        AND SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </delete>
+
+    <select id="getAppInfoByAppName" resultType="java.util.HashMap">
+        SELECT
+            t.name AS appName,
+            t.app_code AS appCode
+        FROM
+            szsn_gateway.t_app t
+        WHERE
+            t. NAME LIKE concat('%',#{appName},'%')
+    </select>
+    <select id="getUserTypeId" resultType="java.lang.String">
+        SELECT PARA_TYPE_ID FROM sys_parameter_type t WHERE t.PARA_TYPE_NAME = '用户类型'
+    </select>
+    <select id="getUserTypeList" resultType="java.util.HashMap" parameterType="java.lang.String">
+        SELECT * FROM sys_parameter WHERE PARA_TYPE_ID = #{userTypeId}
+    </select>
+
+    <select id="getAccount" parameterType="java.lang.String" resultMap="accountMap" >
+        SELECT
+        *
+        FROM
+        sys_account
+        WHERE
+        USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <update id="EditAccount">
+        UPDATE sys_account SET
+        USER_NAME = #{sysAccount.userName},
+        USER_SEX = #{sysAccount.userSex},
+        USER_TELE = #{sysAccount.userTele},
+        USER_EMAIL = #{sysAccount.userEmail},
+        USER_POSITION = #{sysAccount.userPosition},
+        UPDATE_TIME = #{sysAccount.updateTime}
+        WHERE
+        USER_ACCT_ID = #{sysAccount.userAcctId}
+    </update>
+
+    <insert id="insertAccountMiddle">
+       INSERT INTO sys_account_middle (
+            SYNC_USER_ACCT_ID,
+            USER_ID,
+            SYNC_LOGIN_ACCOUNT,
+            SYNC_LOGIN_PASSWORD,
+            SYNC_USER_NAME,
+            SYNC_USER_SEX,
+            SYNC_USER_TELE,
+            SYNC_USER_EMAIL,
+            APP_CODE,
+            CREATE_TIME,
+            UPDATE_TIME,
+            IS_SUZHOUDAO
+        )VALUES(#{map.userId},#{map.userAcctId},#{map.loginAccount},#{map.loginPassword},#{map.userName},#{map.userSex},
+        #{map.userTel},#{map.userEmail},#{map.appCode},#{map.createDate},#{map.createDate},#{map.isSuzhoudao})
+    </insert>
+
+    <update id="updateMiddleAccount">
+        UPDATE sys_account_middle
+        SET SYNC_LOGIN_ACCOUNT = #{map.loginAccount},
+        SYNC_USER_NAME = #{map.userName},
+        SYNC_USER_SEX = #{map.userSex},
+        SYNC_USER_TELE = #{map.userTel},
+        SYNC_USER_EMAIL = #{map.userEmail}
+        WHERE USER_ID = #{map.userAcctId}
+        AND APP_CODE = #{map.appCode}
+    </update>
+<!--获取是否信息通知状态-->
+    <select id="getNeedNotfiy" resultType="java.lang.Integer">
+        SELECT
+        need_msg_notif
+        FROM
+        szsn_gateway.t_app
+        WHERE
+        app_code = #{appCode}
+    </select>
+<!--获取应用Url-->
+    <select id="getNotfiyUrl" resultType="java.lang.String">
+        SELECT
+        msg_notif_url
+        FROM
+        szsn_gateway.t_app
+        WHERE
+        app_code = #{appCode}
+    </select>
+
+    <!-- 修改密码-获取验证码校验 -->
+    <select id="getSysAccount" resultType="java.util.HashMap">
+        SELECT *
+        FROM sys_account t
+        <where>
+            USER_STATE = '1'
+            <if test="loginAccount != null and loginAccount.length() > 0">
+                AND t.LOGIN_ACCOUNT = #{loginAccount}
+            </if>
+            <if test="phone != null and phone.length() > 0">
+                AND t.USER_TELE = #{phone}
+            </if>
+            <if test="emailAddress != null and emailAddress.length() > 0">
+                AND t.USER_EMAIL = #{emailAddress}
+            </if>
+        </where>
+    </select>
+
+    <select id="checkPwd" resultType="String">
+        SELECT LOGIN_PASSWORD FROM sys_account where USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getSyncAccountPwd" resultType="String">
+        SELECT
+            t.SYNC_LOGIN_PASSWORD
+        FROM
+            sys_account_middle t
+        WHERE
+            t.SYNC_USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getUserInfoByLoginAccount" resultType="java.util.HashMap">
+        select
+          t.USER_ACCT_ID AS userId,
+          t.LOGIN_ACCOUNT AS loginAccount,
+          t.USER_NAME AS userName,
+          t.USER_SEX AS userSex,
+          t.USER_TELE AS phoneNumber
+        from sys_account t
+        where t.LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+    <select id="getUserNamesByUserIds" resultType="java.util.HashMap">
+        select USER_ACCT_ID as userAcctId, USER_NAME as userName from sys_account
+        where USER_ACCT_ID in
+        <foreach collection="userIds" item="userId" open="(" close=")" separator=",">
+            #{userId}
+        </foreach>
+    </select>
+    <select id="getUserInfoByNameAndPhone" resultType="java.util.HashMap">
+        select
+            USER_ACCT_ID as userAcctId,
+            USER_NAME as userName,
+            USER_TELE as userMobilePhone
+        from sys_account
+        where USER_NAME = #{userName} and USER_TELE=#{phone}
+    </select>
+    <select id="getAccountMechanismRel" resultType="java.util.Map">
+        select
+            ACCT_MECHANISM_ID as acctMechanismId,
+            USER_ACCT_ID as UserAcctId,
+            MECHANISM_ID as mechanismId
+        FROM sys_account_mechanism_rel
+        where USER_ACCT_ID = #{userAcctId}
+        <if test="mechanismId != null and mechanismId!=''">
+            and MECHANISM_ID = #{mechanismId}
+        </if>
+    </select>
+
+    <insert id="insertAccount">
+        INSERT INTO sys_account
+        (USER_ACCT_ID,LOGIN_ACCOUNT,LOGIN_PASSWORD,USER_NAME,USER_SEX,
+         USER_TELE,USER_STATE,CREATE_TIME,USER_TYPE,DEL_STATE,IS_SUZHOUDAO,APP_CODE)
+        VALUES
+            (#{map.userId},
+             #{map.loginAccount},
+             #{map.loginPassword},
+             #{map.userName},
+             #{map.userSex},
+             #{map.userTele},
+             #{map.userState},
+             #{map.createDate},
+             #{map.userType},
+             #{map.delState},
+             #{map.isSuzhoudao},
+             #{map.appCode}
+             )
+    </insert>
+    <update id="updatePasswordByLoginAccount" >
+        UPDATE sys_account SET
+            LOGIN_PASSWORD = #{pwd}
+        WHERE
+            LOGIN_ACCOUNT = #{mobile}
+    </update>
+
+    <update id="updatePasswordByPhone">
+        UPDATE sys_account SET
+            LOGIN_PASSWORD = #{pwd}
+        WHERE
+            USER_TELE = #{mobile}
+    </update>
+    <update id="updateAccountById">
+        update sys_account
+        <set>
+            <if test="map.userName != null">USER_NAME=#{map.userName},</if>
+            <if test="map.userSex != null">USER_SEX=#{map.userSex},</if>
+            <if test="map.userTel != null">USER_TELE=#{map.userTel},</if>
+            <if test="map.updateTime != null">UPDATE_TIME=#{map.updateTime}</if>
+        </set>
+        where USER_ACCT_ID = #{map.userId}
+    </update>
+</mapper>

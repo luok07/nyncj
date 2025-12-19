@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileStudyLogMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.entity.FileStudyLog" id="fileStudyLog">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="themeId"    column="theme_id"    />
+        <result property="fileId"    column="file_id"    />
+        <result property="studyTime"    column="study_time"    />
+        <result property="isStudyOver"    column="is_study_over"     />
+        <result property="startTime"    column="start_time"     />
+        <result property="endTime"    column="end_time"     />
+    </resultMap>
+
+    <select id="selectStudyNum" resultType="java.lang.Integer">
+        SELECT
+            count( t.file_id )
+        FROM
+            (
+            SELECT
+                ds.file_id,
+                count( ds.file_id ) num
+            FROM
+                dfm_file_study_log ds
+                LEFT JOIN dfm_file_center dc ON ds.file_id = dc.file_id
+            WHERE
+                ds.user_id = #{userId}
+                AND dc.file_theme_id = #{themeId}
+            GROUP BY
+            ds.file_id
+            ) t
+    </select>
+
+    <select id="selectStudyTimeByUser" resultType="java.util.HashMap">
+        SELECT
+            ds.file_id,
+            ds.study_time
+        FROM
+            dfm_file_study_log ds
+            LEFT JOIN dfm_file_center dc ON ds.file_id = dc.file_id
+        WHERE
+            ds.user_id = #{userId}
+            AND dc.file_theme_id = #{themeId}
+    </select>
+
+    <select id="selectNextTask" resultType="java.lang.String">
+        SELECT
+            dc.file_name
+        FROM
+            dfm_file_center dc
+        WHERE
+            dc.file_id NOT IN ( SELECT ds.file_id FROM dfm_file_study_log ds WHERE ds.theme_id = #{themeId} AND ds.user_id = #{userId} )
+            AND dc.file_theme_id = #{themeId}
+        ORDER BY
+            dc.upload_date
+            LIMIT 1
+    </select>
+
+    <select id="selectThemeInfo" resultType="java.util.HashMap">
+        SELECT
+            dt.theme_name,
+            CONVERT ( IFNULL( dc.file_num, 0 ), CHAR ) AS file_num,
+            IFNULL( dt.study_limit_date, '' ) AS study_limit_date,
+            IFNULL( dt.theme_description, '' ) AS theme_description,
+            CONVERT ( IFNULL( de.evaluate_num, 0 ), CHAR ) AS evaluate_num,
+            CONVERT ( IFNULL( dm.evaluate_star, 0 ), CHAR ) AS evaluate_star,
+            CONVERT ( IFNULL( dn.person_num, 0 ), CHAR ) AS person_num
+        FROM
+	        dfm_file_video_theme dt
+	    LEFT JOIN ( SELECT count(*) AS file_num, c.file_theme_id FROM dfm_file_center c WHERE c.file_theme_id = #{themeId} ) dc ON dt.theme_id = dc.file_theme_id
+	    LEFT JOIN ( SELECT count( e.user_id ) AS evaluate_num,e.theme_id FROM dfm_file_evaluate e WHERE e.theme_id = #{themeId} ) de ON dt.theme_id = de.theme_id
+	    LEFT JOIN ( SELECT round(sum( e.evaluate_star )/ count( e.user_id )) AS evaluate_star,e.theme_id FROM dfm_file_evaluate e WHERE e.theme_id = #{themeId}) dm ON dt.theme_id = dm.theme_id
+	    LEFT JOIN ( SELECT
+	                   count( t.user_id ) AS person_num,
+	                   t.theme_id
+                    FROM
+	                ( SELECT ds.user_id, ds.theme_id FROM dfm_file_study_log ds WHERE ds.theme_id = #{themeId} GROUP BY ds.user_id ) t) dn ON dt.theme_id = dn.theme_id
+        WHERE
+        dt.theme_id = #{themeId}
+    </select>
+
+    <select id="selectFileInfo" resultType="java.util.HashMap">
+        SELECT
+            t.file_id,
+            t.file_group_id,
+            t.file_address,
+            t.file_name,
+            t.m3u8_path,
+            IFNULL( t.video_time, 0 ) AS video_time,
+            IFNULL( d.study_num, 0 ) AS study_num
+        FROM
+            dfm_file_center t
+            LEFT JOIN (
+            SELECT
+                s.file_id,
+                count(*) AS study_num
+            FROM
+                dfm_file_study_log s
+            WHERE
+                s.theme_id = #{themeId}
+                AND s.user_id = #{userId}
+                AND s.is_study_over = '1'
+                LIMIT 1
+            ) d ON t.file_id = d.file_id
+        WHERE
+	        t.file_theme_id = #{themeId}
+    </select>
+
+    <select id="selectLastLogByUserAndFileId" resultMap="fileStudyLog">
+        SELECT
+            s.*
+        FROM
+            dfm_file_study_log s
+        WHERE
+            s.file_id = #{fileId}
+            AND s.user_id = #{userId}
+        ORDER BY
+            s.start_time DESC
+            LIMIT 1
+    </select>
+    <select id="getByUserIdAndFileId" resultType="java.lang.Integer">
+        select
+           count(*)
+        from
+           dfm_file_study_log
+        where
+            is_study_over = '0'
+            <if test="fileId != null and fileId != ''">
+                and file_id = #{fileId}
+            </if>
+            <if test="userId != null and userId != ''">
+                and user_id = #{userId}
+            </if>
+    </select>
+
+    <insert id="saveStudyLog" parameterType="com.zdww.agro.fileCenter.entity.FileStudyLog">
+        insert into dfm_file_study_log
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null">user_id,</if>
+            <if test="themeId != null">theme_id,</if>
+            <if test="fileId != null">file_id,</if>
+            <if test="studyTime != null">study_time,</if>
+            <if test="isStudyOver != null">is_study_over,</if>
+            <if test="startTime != null">start_time,</if>
+            <if test="endTime != null">end_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null">#{userId},</if>
+            <if test="themeId != null">#{themeId},</if>
+            <if test="fileId != null">#{fileId},</if>
+            <if test="studyTime != null">#{studyTime},</if>
+            <if test="isStudyOver != null">#{isStudyOver},</if>
+            <if test="startTime != null">#{startTime},</if>
+            <if test="endTime != null">#{endTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateStudyLog" parameterType="com.zdww.agro.fileCenter.entity.FileStudyLog">
+        update dfm_file_study_log
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="studyTime != null and studyTime != ''">study_time = #{studyTime},</if>
+            <if test="isStudyOver != null and isStudyOver != ''">is_study_over = #{isStudyOver},</if>
+            <if test="endTime != null and endTime != ''">end_time = #{endTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <select id="getById" resultMap="fileStudyLog">
+        SELECT
+            t.*
+        FROM
+            dfm_file_study_log t
+        WHERE
+            t.id = #{id}
+    </select>
+
+    <select id="selectVideoTypeNum" resultType="java.util.HashMap">
+        SELECT
+            p.PARA_ID AS paraId,
+            m.fileNum
+        FROM
+            (
+                SELECT
+                    t.file_theme_id,
+                    count( t.file_id ) AS fileNum
+                FROM
+                    dfm_file_center t
+                WHERE
+                    t.is_video = '1'
+                GROUP BY
+                    t.file_theme_id
+            ) m
+                LEFT JOIN dfm_file_video_theme v ON m.file_theme_id = v.theme_id
+                LEFT JOIN sys_parameter p ON v.para_id = p.PARA_ID
+    </select>
+
+    <select id="selectFileType" resultType="java.util.HashMap">
+        SELECT
+            t.PARA_ID AS paraId,
+            t.PARA_NAME AS paraName
+        FROM
+            sys_parameter t
+                LEFT JOIN sys_parameter_type p ON t.PARA_TYPE_ID = p.PARA_TYPE_ID
+        WHERE
+            p.PARA_TYPE_NAME = '学习中心视频类型'
+    </select>
+    
+    <select id="selectThemeStudyTopStatistic" resultType="com.zdww.agro.fileCenter.dto.ThemeStudyStatisticDTO">
+        SELECT
+            v.theme_name AS themeName,
+            m.personNum
+        FROM
+            (
+                SELECT
+                    t.theme_id,
+                    count(DISTINCT t.user_id ) AS personNum
+                FROM
+                    dfm_file_study_log t
+                GROUP BY
+                    t.theme_id
+                ORDER BY
+                    count(DISTINCT t.user_id ) DESC
+                LIMIT #{topNum}
+            ) m
+                LEFT JOIN dfm_file_video_theme v ON m.theme_id = v.theme_id
+    </select>
+
+    <select id="selectLastDaysStatistic" resultType="java.util.HashMap">
+        SELECT
+            m.studyDate,
+            m.oneHourNum,
+            ifnull( n.overOneHourNum, 0 ) AS overOneHourNum
+        FROM
+        (
+            SELECT
+                SUBSTR( t.start_time, 1, 10 ) AS studyDate,
+                count(DISTINCT t.user_id ) AS oneHourNum
+            FROM
+                dfm_file_study_log t
+            WHERE
+                t.start_time &gt;= DATE_FORMAT( #{startDate}, '%Y-%m-%d' )
+            AND t.start_time &lt;= DATE_FORMAT( #{endDate}, '%Y-%m-%d' )
+            AND t.study_time &lt;= 3600
+            GROUP BY
+                SUBSTR( t.start_time, 1, 10 )
+        ) m
+        LEFT JOIN (
+        SELECT
+            SUBSTR( t.start_time, 1, 10 ) AS studyDate,
+            count(DISTINCT t.user_id ) AS overOneHourNum
+        FROM
+            dfm_file_study_log t
+        WHERE
+            t.start_time &gt;= DATE_FORMAT( #{startDate}, '%Y-%m-%d' )
+        AND t.start_time &lt;= DATE_FORMAT( #{endDate}, '%Y-%m-%d' ) AND t.study_time > 3600
+        GROUP BY
+            SUBSTR( t.start_time, 1, 10 )) n ON m.studyDate = n.studyDate
+    </select>
+
+    <select id="selectTableList" resultType="com.zdww.agro.fileCenter.dto.StudyLogTableDTO">
+        SELECT
+            t.file_name AS fileName,
+            v.theme_name AS themeName,
+            m.studyNum,
+            m.averageStudyTime,
+            m.totalStudyTime,
+            ROUND(t.video_time/60/60,2) AS videoTime
+        FROM
+            dfm_file_center t
+                LEFT JOIN dfm_file_video_theme v ON t.file_theme_id = v.theme_id
+                LEFT JOIN (
+                SELECT
+                    s.file_id,
+                    count(DISTINCT s.user_id ) AS studyNum,
+                    CASE
+                        count(DISTINCT s.user_id )
+                        WHEN 0 THEN
+                            0 ELSE ROUND(( sum( s.study_time ) / count(DISTINCT s.user_id ) )/ 60 / 60, 2 )
+                        END AS averageStudyTime,
+                    ROUND( sum( s.study_time )/ 60 / 60, 2 ) AS totalStudyTime
+                FROM
+                    dfm_file_study_log s
+                GROUP BY
+                    s.file_id
+            ) m ON t.file_id = m.file_id
+        WHERE
+            t.is_video = '1'
+            <if test="fileName != null  and fileName != ''">AND t.file_name LIKE concat('%', #{fileName}, '%')</if>
+        LIMIT #{start},#{pageSize}
+    </select>
+    <select id="countStudyList" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            dfm_file_center t
+        WHERE
+            t.is_video = '1'
+            <if test="fileName != null  and fileName != ''">AND t.file_name LIKE concat('%', #{fileName}, '%')</if>
+    </select>
+
+    <select id="selectStudyLog" resultType="com.zdww.agro.fileCenter.dto.FileStudyDetailDTO">
+        SELECT
+            n.file_name AS fileName,
+            a.USER_NAME AS userName,
+            m.start_time AS startTime,
+            m.end_time AS endTime,
+            m.study_time AS studyTime,
+            round( n.video_time / 60 / 60, 2 ) AS totalTime
+        FROM
+            (
+                SELECT
+                    t.file_id,
+                    t.user_id,
+                    round( sum( t.study_time )/ 60 / 60, 2 ) AS study_time,
+                    t.start_time,
+                    t.end_time
+                FROM
+                    dfm_file_study_log t
+                GROUP BY
+                    t.file_id,
+                    t.user_id
+                ORDER BY
+                    t.end_time DESC
+            ) m
+                LEFT JOIN dfm_file_center n ON m.file_id = n.file_id
+                LEFT JOIN sys_account a ON m.user_id = a.USER_ACCT_ID
+            <where>
+                <if test="fileName != null  and fileName != ''">n.file_name LIKE concat('%', #{fileName}, '%')</if>
+            </where>
+            ORDER BY
+               m.study_time DESC
+    </select>
+</mapper>

@@ -1,0 +1,358 @@
+package com.zdww.agro.exam.wjmodules.qu.service.impl;
+
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.zdww.agro.exam.core.api.dto.PagingReqDTO;
+import com.zdww.agro.exam.core.exception.ServiceException;
+import com.zdww.agro.exam.core.utils.BeanMapper;
+import com.zdww.agro.exam.wjmodules.qu.dto.QuAnswerDTO;
+import com.zdww.agro.exam.wjmodules.qu.dto.QuDTO;
+import com.zdww.agro.exam.wjmodules.qu.dto.QuListResultDTO;
+import com.zdww.agro.exam.wjmodules.qu.dto.export.QuExportDTO;
+import com.zdww.agro.exam.wjmodules.qu.dto.ext.QuDetailDTO;
+import com.zdww.agro.exam.wjmodules.qu.dto.request.QuQueryReqDTO;
+import com.zdww.agro.exam.wjmodules.qu.entity.Qu;
+import com.zdww.agro.exam.wjmodules.qu.entity.QuRepo;
+import com.zdww.agro.exam.wjmodules.qu.mapper.WjQuMapper;
+import com.zdww.agro.exam.wjmodules.qu.service.WjQuAnswerService;
+import com.zdww.agro.exam.wjmodules.qu.service.WjQuRepoService;
+import com.zdww.agro.exam.wjmodules.qu.service.WjQuService;
+import com.zdww.agro.exam.wjmodules.repo.service.WjRepoService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
+import org.springframework.util.StringUtils;
+
+import java.util.*;
+
+/**
+ * <p>
+ * 语言设置 服务实现类
+ * </p>
+ *
+ * @author lsp
+ * @since 2022-09-30 10:17
+ */
+@Service
+public class WjQuServiceImpl extends ServiceImpl<WjQuMapper, Qu> implements WjQuService {
+
+    @Autowired
+    private WjQuAnswerService quAnswerService;
+
+    @Autowired
+    private WjQuRepoService quRepoService;
+
+    @Autowired
+    private WjRepoService repoService;
+
+    @Override
+    public IPage<QuDTO> paging(PagingReqDTO<QuQueryReqDTO> reqDTO) {
+
+        //创建分页对象
+        Page page = new Page<>(reqDTO.getCurrent(), reqDTO.getSize());
+
+        //转换结果
+        IPage<QuDTO> pageData = baseMapper.paging(page, reqDTO.getParams());
+        return pageData;
+    }
+
+    @Override
+    public IPage<QuListResultDTO> pagingNew(PagingReqDTO<QuQueryReqDTO> reqDTO) {
+
+        //创建分页对象
+        Page page = new Page<>(reqDTO.getCurrent(), reqDTO.getSize());
+
+        //转换结果
+        IPage<QuListResultDTO> pageData = baseMapper.pagingNew(page, reqDTO.getParams());
+        return pageData;
+    }
+
+    @Override
+    public List<Qu> listByRandom(String repoId, Integer quType, Integer level, List<String> excludes, Integer size) {
+        return baseMapper.listByRandom(repoId, quType, level, excludes, size);
+    }
+
+    @Override
+    public QuDetailDTO detail(String id) {
+
+        QuDetailDTO respDTO = new QuDetailDTO();
+        Qu qu = this.getById(id);
+        BeanMapper.copy(qu, respDTO);
+
+        List<QuAnswerDTO> answerList = quAnswerService.listByQu(id);
+        respDTO.setAnswerList(answerList);
+
+        List<String> repoIds = quRepoService.listByQu(id);
+        respDTO.setRepoIds(repoIds);
+
+        return respDTO;
+    }
+
+
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void save(QuDetailDTO reqDTO) {
+
+
+        // 校验数据
+        this.checkData(reqDTO, "");
+
+        Qu qu = new Qu();
+        BeanMapper.copy(reqDTO, qu);
+
+        // 更新
+        this.saveOrUpdate(qu);
+
+        // 保存全部问题
+        quAnswerService.saveAll(qu.getId(), reqDTO.getAnswerList());
+
+        // 保存到题库
+        quRepoService.saveAll(qu.getId(), qu.getQuType(), reqDTO.getRepoIds());
+
+
+    }
+
+    @Override
+    public List<QuExportDTO> listForExport(QuQueryReqDTO query) {
+        return baseMapper.listForExport(query);
+    }
+
+    @Override
+    public int importExcel(List<QuExportDTO> dtoList) {
+
+        //根据题目名称分组
+        Map<Integer, List<QuExportDTO>> anMap = new HashMap<>(16);
+
+        //题目本体信息
+        Map<Integer, QuExportDTO> quMap = new HashMap<>(16);
+
+        //数据分组
+        for (QuExportDTO item : dtoList) {
+
+            // 空白的ID
+            if (StringUtils.isEmpty(item.getNo())) {
+                continue;
+            }
+
+            Integer key;
+            //序号
+            try {
+                key = Integer.parseInt(item.getNo());
+            } catch (Exception e) {
+                continue;
+            }
+
+            //如果已经有题目了，直接处理选项
+            if (anMap.containsKey(key)) {
+                anMap.get(key).add(item);
+            } else {
+                //如果没有，将题目内容和选项一起
+                List<QuExportDTO> subList = new ArrayList<>();
+                subList.add(item);
+                anMap.put(key, subList);
+                quMap.put(key, item);
+            }
+        }
+
+        int count = 0;
+        try {
+
+            //循环题目插入
+            for (Integer key : quMap.keySet()) {
+
+                QuExportDTO im = quMap.get(key);
+
+                //题目基本信息
+                QuDetailDTO qu = new QuDetailDTO();
+                qu.setContent(im.getQContent());
+                qu.setAnalysis(im.getQAnalysis());
+                qu.setQuType(Integer.parseInt(im.getQuType()));
+                qu.setCreateTime(new Date());
+
+                //设置回答列表
+                List<QuAnswerDTO> answerList = this.processAnswerList(anMap.get(key));
+                //设置题目
+                qu.setAnswerList(answerList);
+                //设置引用题库
+                qu.setRepoIds(im.getRepoList());
+                // 保存答案
+                this.save(qu);
+                count++;
+            }
+
+        } catch (ServiceException e) {
+            e.printStackTrace();
+            throw new ServiceException(1, "导入出现问题，行：" + count + "，" + e.getMessage());
+        }
+
+        return count;
+    }
+
+    @Override
+    public int importExcelNew(List<QuExportDTO> dtoList) {
+        //根据题目名称分组
+        Map<Integer, List<QuExportDTO>> anMap = new HashMap<>(16);
+
+        //题目本体信息
+        Map<Integer, QuExportDTO> quMap = new HashMap<>(16);
+
+        //数据分组
+        for (QuExportDTO item : dtoList) {
+
+            // 空白的ID
+            if (StringUtils.isEmpty(item.getNo())) {
+                continue;
+            }
+
+            Integer key;
+            //序号
+            try {
+                key = Integer.parseInt(item.getNo());
+            } catch (Exception e) {
+                continue;
+            }
+
+            //如果已经有题目了，直接处理选项
+            if (anMap.containsKey(key)) {
+                anMap.get(key).add(item);
+            } else {
+                //如果没有，将题目内容和选项一起
+                List<QuExportDTO> subList = new ArrayList<>();
+                subList.add(item);
+                anMap.put(key, subList);
+                quMap.put(key, item);
+            }
+        }
+
+        int count = 0;
+        try {
+
+            //循环题目插入
+            for (Integer key : quMap.keySet()) {
+
+                QuExportDTO im = quMap.get(key);
+
+                //题目基本信息
+                QuDetailDTO qu = new QuDetailDTO();
+                qu.setContent(im.getQContent());
+                qu.setAnalysis(im.getQAnalysis());
+                String quTypeCn = im.getQuType();
+                int quType = 0;
+                if("单选题".equals(quTypeCn)){
+                    quType = 1;
+                }else if("多选题".equals(quTypeCn)){
+                    quType = 2;
+                }else if("判断题".equals(quTypeCn)){
+                    quType = 3;
+                }
+                qu.setQuType(quType);
+                qu.setCreateTime(new Date());
+
+                //设置回答列表
+                List<QuAnswerDTO> answerList = this.processAnswerList(anMap.get(key));
+                //设置题目
+                qu.setAnswerList(answerList);
+                //设置引用题库
+                qu.setRepoIds(im.getRepoList());
+                // 保存答案
+                this.save(qu);
+                count++;
+            }
+
+        } catch (ServiceException e) {
+            e.printStackTrace();
+            throw new ServiceException(1, "导入出现问题，行：" + count + "，" + e.getMessage());
+        }
+        return count;
+    }
+
+    @Override
+    @Transactional
+    public Boolean deleteByIds(List<String> quIds) {
+        //根据ID删除 el_qu
+        this.removeByIds(quIds);
+        // 根据qu_id 删除 el_qu_repo
+        QueryWrapper<QuRepo> wrapper = new QueryWrapper<>();
+        wrapper.lambda()
+                .in(QuRepo::getQuId, quIds);
+        return quRepoService.remove(wrapper);
+    }
+
+    /**
+     * 处理回答列表
+     *
+     * @param importList
+     * @return
+     */
+    private List<QuAnswerDTO> processAnswerList(List<QuExportDTO> importList) {
+
+        List<QuAnswerDTO> list = new ArrayList<>(16);
+        for (QuExportDTO item : importList) {
+            QuAnswerDTO a = new QuAnswerDTO();
+//            a.setIsRight(item.getAIsRight().equals("1"));
+            a.setContent(item.getAContent());
+//            a.setAnalysis(item.getAAnalysis());
+            a.setId("");
+            list.add(a);
+        }
+        return list;
+    }
+
+    /**
+     * 校验题目信息
+     *
+     * @param qu
+     * @param no
+     * @throws Exception
+     */
+    public void checkData(QuDetailDTO qu, String no) {
+
+
+        if (StringUtils.isEmpty(qu.getContent())) {
+            throw new ServiceException(1, no + "题目内容不能为空！");
+        }
+
+
+        if (CollectionUtils.isEmpty(qu.getRepoIds())) {
+            throw new ServiceException(1, no + "至少要选择一个题库！");
+        }
+
+        List<QuAnswerDTO> answers = qu.getAnswerList();
+
+
+//            if (CollectionUtils.isEmpty(answers)) {
+//                throw new ServiceException(1, no + "客观题至少要包含一个备选答案！");
+//            }
+
+
+            int trueCount = 0;
+/*            for (QuAnswerDTO a : answers) {
+
+//                if (a.getIsRight() == null) {
+//                    throw new ServiceException(1, no + "必须定义选项是否正确项！");
+//                }
+
+                if (StringUtils.isEmpty(a.getContent())) {
+                    throw new ServiceException(1, no + "选项内容不为空！");
+                }
+
+//                if (a.getIsRight()) {
+//                    trueCount += 1;
+//                }
+            }*/
+
+//            if (trueCount == 0) {
+//                throw new ServiceException(1, no + "至少要包含一个正确项！");
+//            }
+
+
+            //单选题
+//            if (qu.getQuType().equals(QuType.RADIO) && trueCount > 1) {
+//                throw new ServiceException(1, no + "单选题不能包含多个正确项！");
+//            }
+
+    }
+}

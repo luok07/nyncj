@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.AppMapper">
+    <resultMap id="baseMap" type="com.zdww.agro.manager.model.App">
+        <id column="id" property="id"/>
+        <result column="code" property="code"/>
+        <result column="name" property="name"/>
+        <result column="discription" property="discription"/>
+        <result column="create_at" property="createAt"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="update_at" property="updateAt"/>
+        <result column="del_flag" property="delFlag"/>
+        <result column="client_id" property="clientId"/>
+        <result column="client_secret" property="clientSecret"/>
+        <result column="status" property="status"/>
+        <result column="access_token_validity" property="accessTokenValidity"/>
+        <result column="public_key" property="publicKey"/>
+        <result column="private_key" property="privateKey"/>
+        <result column="app_code" property="appCode"/>
+        <result column="app_type" property="appType"/>
+        <result column="web_server_redirect_uri" property="webServerRedirectUri"/>
+        <result column="scope" property="scope"/>
+        <result column="authorized_grant_types" property="authorizedGrantTypes"/>
+        <result column="icon_path" property="iconPath"/>
+        <result column="need_msg_notif" property="needMsgNotif"/>
+        <result column="msg_notif_url" property="msgNotifUrl"/>
+        <result column="autoapprove" property="autoapprove"/>
+        <result column="dept_code" property="deptCode"/>
+        <result column="short_name" property="shortName"/>
+        <result column="sort" property="sort"/>
+        <result column="is_direct_visit" property="isDirectVisit"/>
+    </resultMap>
+
+    <select id="selectAppList" resultMap="baseMap">
+        select * from szsn_gateway.t_app
+        where del_flag = 0
+        <if test="name != null and name !=''">
+            and name like concat('%',#{name},'%')
+        </if>
+        order by create_time desc
+        <if test="pageSize != 0 and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <update id="updateApp" >
+        UPDATE szsn_gateway.t_app
+        <set >
+            <if test="code != null">
+                code = #{code},
+            </if>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="discription != null">
+                discription = #{discription},
+            </if>
+            <if test="clientId != null">
+                client_id = #{clientId},
+            </if>
+            <if test="clientSecret != null">
+                client_secret = #{clientSecret},
+            </if>
+            <if test="authorizedGrantTypes != null">
+                authorized_grant_types = #{authorizedGrantTypes},
+            </if>
+            <if test="accessTokenValidity != null">
+                access_token_validity = #{accessTokenValidity},
+            </if>
+            <if test="scope != null">
+                scope = #{scope},
+            </if>
+            <if test="createAt != null">
+                create_at = #{createAt},
+            </if>
+            <if test="createTime != null">
+                create_time = #{createTime},
+            </if>
+            <if test="updateAt != null">
+                update_at = #{updateAt},
+            </if>
+            <if test="updateTime != null">
+                update_time = #{updateTime},
+            </if>
+            <if test="updateTime != null">
+                refresh_token_validity = #{refreshTokenValidity},
+            </if>
+            <if test="publicKey != null">
+                public_key = #{publicKey},
+            </if>
+            <if test="privateKey != null">
+                private_key = #{privateKey},
+            </if>
+            <if test="appType != null">
+                app_type = #{appType},
+            </if>
+            <if test="webServerRedirectUri != null">
+                web_server_redirect_uri = #{webServerRedirectUri},
+            </if>
+            <if test="appCode != null">
+                app_code = #{appCode},
+            </if>
+            <if test="iconPath != null">
+                icon_path = #{iconPath},
+            </if>
+            <if test="needMsgNotif != null">
+                need_msg_notif = #{needMsgNotif},
+            </if>
+            <if test="msgNotifUrl != null">
+                msg_notif_url = #{msgNotifUrl},
+            </if>
+            <if test="autoapprove != null">
+                autoapprove = #{autoapprove},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="delFlag != null">
+                del_flag = #{delFlag},
+            </if>
+            <if test="shortName != null">
+                short_name = #{shortName},
+            </if>
+            <if test="sort != null">
+                sort = #{sort},
+            </if>
+            <if test="isDirectVisit != null">
+                is_direct_visit = #{isDirectVisit},
+            </if>
+        </set>
+        WHERE
+            id = #{id}
+    </update>
+
+    <select id="findByClientId" resultType="java.util.HashMap">
+        select * from szsn_gateway.t_app where client_id = #{clientId}
+    </select>
+</mapper>

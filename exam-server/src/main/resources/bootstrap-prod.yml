@@ -1,0 +1,22 @@
+# 服务占用的端口号
+server:
+  port: 8101
+# 开发环境配置文件
+spring:
+  application:
+    name: exam-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+        #group: DEFAULT_GROUP
+        #namespace: b8f90a74-be16-492e-a164-fb36d6ee7a56  #232
+      config:
+        server-addr: 192.168.10.50:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+        #namespace: b8f90a74-be16-492e-a164-fb36d6ee7a56   #232
+

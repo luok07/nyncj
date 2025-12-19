@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SyncAcctRelDao">
+    <resultMap id="accessMap" type="com.zdww.agro.manager.model.SyncAcctRel">
+        <id column="SYNC_ACCT_REL_ID" property="syncAcctRelId" />
+        <result column="USER_ACCT_ID" property="userAcctId" />
+        <result column="SYNC_USER_ACCT_ID" property="syncUserAcctId" />
+    </resultMap>
+
+    <!--删除账号信息-->
+    <delete id="delBindRel">
+        DELETE
+        FROM
+        `sync_acct_rel`
+        WHERE `USER_ACCT_ID` = #{userAcctId}
+        AND `SYNC_USER_ACCT_ID` = #{syncUserAcctId}
+    </delete>
+
+</mapper>

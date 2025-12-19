@@ -1,0 +1,36 @@
+server:
+  port: 8506
+spring:
+  application:
+    name: governance-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+#        server-addr: 192.168.10.72:8848
+        group: DEFAULT_GROUP
+        namespace: 2b87d4de-745e-4273-943f-ec96113d39bb
+      config:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+#        server-addr: 192.168.10.72:8848
+        group: DEFAULT_GROUP
+        namespace: 2b87d4de-745e-4273-943f-ec96113d39bb
+        prefix: ${spring.application.name}
+        file-extension: yml
+  # 添加数据库配置以解决"Failed to determine a suitable driver class"错误
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/agro_bp_sz?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT
+    username: root
+    password: admin
+
+# SSO登录配置
+sso-login:
+  oauth-url: http://localhost:8888
+  h5-url: http://localhost:8080/h5
+  pc-url: http://localhost:8080/pc
+  h5-entrance-uri: http://localhost:8080/h5-entrance

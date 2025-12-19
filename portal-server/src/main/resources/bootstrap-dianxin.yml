@@ -1,0 +1,25 @@
+server:
+  port: 8077
+spring:
+  application:
+    name: web-portal
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 114.217.49.31:8845
+        #group: GYG_GROUP
+        #namespace: ccaca70e-1567-4c7b-ba09-97de5e50f014
+      config:
+        server-addr: 114.217.49.31:8845
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+#        namespace: 6ef58dc1-68f1-435d-83f5-e1de272d3b36
+
+app:
+  publicKey: 0449C9690FB33062ADAAAB216EFF3442B04A67D0F47404D7372B6E033546D75FBB9AA6F8FC059ABA338D02CD5FD5841E2B330A486332A0136197C65A9E63D2142D
+  appId: 1b12700bc7d14b9585e1166a76a8ab74
+  generateTokenUrl: http://10.18.101.197:30278/auth/token
+

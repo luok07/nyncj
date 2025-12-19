@@ -1,0 +1,40 @@
+# 服务占用的端口号
+server:
+  port: 8081
+
+# 开发环境配置文件
+spring:
+  application:
+    name: exam-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 10.18.27.132:8848
+        group: welink-dev
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8
+      config:
+        server-addr: 10.18.27.132:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: welink-dev
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8
+    #        shared-configs:
+    #          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        port: 8719
+        # 控制台地址
+        dashboard:  127.0.0.1:8080
+    datasource:
+      ds1:
+        nacos:
+          server-addr: 10.18.27.132:8848
+          dataId: sentinel-sz-gateway
+          groupId: DEFAULT_GROUP
+          data-type: json
+          rule-type: flow
+

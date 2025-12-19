@@ -1,0 +1,30 @@
+server:
+  port: 8504
+spring:
+  application:
+    name: file-center-server
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 1024MB
+      # 设置总上传的文件大小
+      max-request-size: 1024MB
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+      config:
+        server-addr: 192.168.10.50:8848
+        #prefix: ${spring.application.name}
+        file-extension: yml
+        ext‐config[0]:
+          data‐id: file-center-server-dev.yml
+          group: DEFAULT_GROUP
+          refresh: true
+
+
+jodconverter:
+  enabled: true  #注意这个开关，今天部署时就遇到这个问题，排查好久才发现。
+  officeHome: /opt/libreoffice7.1
+  portNumbers: 2001,2002,2003,2004
+  maxTasksPerProcess: 4

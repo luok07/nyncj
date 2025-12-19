@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.modules.statistic.mapper.WjStatisticDetailMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.modules.statistic.dto.WjQuAnswerDTO">
+        <id column="answerId" property="answerId" />
+        <result column="quId" property="quId" />
+        <result column="image" property="image" />
+        <result column="content" property="content" />
+        <result column="checkNum" property="checkNum" />
+    </resultMap>
+
+    <select id="getWjStatisticDetail" resultMap="BaseResultMap">
+        SELECT
+            t.*,
+            qa.content,
+            qa.image
+        FROM
+            (
+                SELECT
+                    a.answer_id AS answerId,
+                    a.qu_id AS quId,
+                    sum( a.checked ) AS checkNum
+                FROM
+                    wj_paper_qu_answer a
+                        LEFT JOIN wj_paper p ON a.paper_id = p.id
+                WHERE
+                    p.exam_id = #{examId}
+                GROUP BY
+                    a.answer_id,a.qu_id
+                ORDER BY a.qu_id,a.answer_id
+            ) t
+                LEFT JOIN wj_qu_answer qa ON t.answerId = qa.id
+    </select>
+
+    <!-- 问卷填报统计详情：只展示单选、多选、填空 -->
+    <select id="findQuByExamId" resultType="com.zdww.agro.exam.modules.statistic.dto.WjDetailDTO">
+        SELECT
+            qu.id AS quId,
+            qu.content AS content,
+            pq.sort,
+            pq.qu_type AS quType
+        FROM
+            wj_qu qu
+                LEFT JOIN wj_paper_qu pq ON qu.id = pq.qu_id
+        WHERE
+                pq.paper_id IN (
+                SELECT
+                    min( id )
+                FROM
+                    wj_paper
+                WHERE
+                    exam_id = #{examId} )
+                AND (qu.qu_type = 1 OR qu.qu_type = 2 OR qu.qu_type = 3)
+        ORDER BY
+            pq.sort ASC
+    </select>
+
+    <select id="tjStatisticYh0" resultType="java.lang.Integer">
+        SELECT
+        count( DISTINCT t.user_id )
+        FROM
+        (
+        SELECT
+        e.user_id
+        FROM
+        el_paper e
+        LEFT JOIN sys_user s ON s.id = e.user_id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( e.create_time )
+        AND DATE_FORMAT( e.create_time, "%Y-%m-%d" ) LIKE #{day} UNION ALL
+        SELECT
+        w.user_id
+        FROM
+        wj_paper w
+        LEFT JOIN sys_user s ON s.id = w.user_id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( w.create_time )
+        AND DATE_FORMAT( w.create_time, "%Y-%m-%d" ) LIKE #{day}
+        ) t
+    </select>
+
+    <select id="tjStatisticYh1" resultType="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM
+        sys_user
+        WHERE
+        DATE_FORMAT( create_time, "%Y-%m-%d" ) &lt;= #{day}
+    </select>
+
+    <select id="tjStatisticKs0" resultType="java.lang.Integer">
+        SELECT
+        COUNT(DISTINCT e.user_id)
+        FROM
+        el_paper e
+        LEFT JOIN sys_user s on e.user_id = s.id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( e.create_time )
+        AND s.user_source = 0
+        AND DATE_FORMAT( e.create_time, "%Y-%m-%d" ) LIKE #{day}
+    </select>
+
+    <select id="tjStatisticKs1" resultType="java.lang.Integer">
+        SELECT
+        COUNT(DISTINCT e.user_id)
+        FROM
+        el_paper e
+        LEFT JOIN sys_user s on e.user_id = s.id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( e.create_time )
+        AND s.user_source = 1
+        AND DATE_FORMAT( e.create_time, "%Y-%m-%d" ) LIKE #{day}
+    </select>
+
+    <select id="tjStatisticWj0" resultType="java.lang.Integer">
+        SELECT
+        COUNT(DISTINCT w.user_id)
+        FROM
+        wj_paper w
+        LEFT JOIN sys_user s on w.user_id = s.id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( w.create_time )
+        AND s.user_source = 0
+        AND DATE_FORMAT( w.create_time, "%Y-%m-%d" ) LIKE #{day}
+    </select>
+
+    <select id="tjStatisticWj1" resultType="java.lang.Integer">
+        SELECT
+        COUNT(DISTINCT w.user_id)
+        FROM
+        wj_paper w
+        LEFT JOIN sys_user s on w.user_id = s.id
+        WHERE
+        date_sub( curdate(), INTERVAL 7 DAY ) &lt;= date( w.create_time )
+        AND s.user_source = 1
+        AND DATE_FORMAT( w.create_time, "%Y-%m-%d" ) LIKE #{day}
+    </select>
+</mapper>

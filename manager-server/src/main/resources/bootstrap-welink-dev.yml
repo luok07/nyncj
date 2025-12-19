@@ -1,0 +1,24 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: manager-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 10.18.27.132:8848
+        group: welink-dev
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8
+      config:
+        server-addr: 10.18.27.132:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: welink-dev
+        namespace: f72da350-0059-4e0c-ada5-418896aa70c8
+sm:
+  vendorDomain: http://biz.emoboo.com/api/mt/index.jsp
+  userId: 82105
+  userSecret: ZDwwzyb082105
+  extno: 123

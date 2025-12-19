@@ -1,0 +1,30 @@
+server:
+  port: 8077
+spring:
+  application:
+    name: web-portal
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+        #group: GYG_GROUP
+        #namespace: ccaca70e-1567-4c7b-ba09-97de5e50f014
+      config:
+        server-addr: 192.168.10.50:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+#        namespace: 6ef58dc1-68f1-435d-83f5-e1de272d3b36
+
+app:
+  publicKey: 04143D4AA676368E7115B8D59007D24182BC6C1082B255E2C531BD3F2DE85557676DE5C7FACE7F7D15B1C4E6DEAEAF8BBF6191F2B792082B0CEF7BA3333D3BB489
+  appId: AM1432956665170366464
+  generateTokenUrl: http://192.168.10.233:7000/auth/token
+
+ssoPortalServerIp: http://180.108.205.89:28090
+ssoCollectServerIp: http://180.108.205.89:28090/collect
+ssoBpServerIp: http://180.108.205.89:28090/bp
+
+ssoCollectRedirectUrl: http://180.108.205.89:28090/manage/portal/ssoLogin/collectSsoLogin

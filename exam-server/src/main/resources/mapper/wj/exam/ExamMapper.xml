@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.wjmodules.exam.mapper.WjExamMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.wjmodules.exam.entity.Exam">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="content" property="content" />
+        <result column="open_type" property="openType" />
+        <result column="join_type" property="joinType" />
+        <result column="level" property="level" />
+        <result column="state" property="state" />
+        <result column="time_limit" property="timeLimit" />
+        <result column="start_time" property="startTime" />
+        <result column="end_time" property="endTime" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="total_score" property="totalScore" />
+        <result column="total_time" property="totalTime" />
+        <result column="qualify_score" property="qualifyScore" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`title`,`content`,`open_type`,`join_type`,`level`,`state`,`time_limit`,`start_time`,`end_time`,`create_time`,`update_time`,`total_score`,`total_time`,`qualify_score`
+    </sql>
+
+
+    <resultMap id="ReviewResultMap"
+               type="com.zdww.agro.exam.wjmodules.exam.dto.response.ExamReviewRespDTO"
+               extends="BaseResultMap">
+        <result column="examUser" property="examUser" />
+        <result column="unreadPaper" property="unreadPaper" />
+    </resultMap>
+
+
+    <resultMap id="ListResultMap"
+               type="com.zdww.agro.exam.wjmodules.exam.dto.ExamDTO"
+    extends="BaseResultMap">
+
+    </resultMap>
+
+    <select id="paging" resultMap="ListResultMap">
+        SELECT * FROM wj_exam
+        <where>
+            <if test="query!=null">
+                <if test="query.title!=null and query.title!=''">
+                    AND title LIKE '%${query.title}%'
+                </if>
+
+                <if test="query.openType!=null">
+                    AND open_type = #{query.openType}
+                </if>
+
+                <if test="query.startTime!=null">
+                    AND start_time >= #{query.startTime}
+                </if>
+
+                <if test="query.endTime!=null">
+                    AND end_time &lt;= #{query.endTime}
+                </if>
+
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="reviewPaging" resultMap="ReviewResultMap">
+        SELECT ex.*,
+        (SELECT COUNT(DISTINCT user_id) FROM wj_paper WHERE exam_id=ex.id) as examUser,
+        (SELECT COUNT(0) FROM wj_paper WHERE exam_id=ex.id AND state=1) as unreadPaper
+        FROM wj_exam ex
+        WHERE ex.has_saq=1
+    </select>
+
+
+    <resultMap id="OnlineResultMap"
+               type="com.zdww.agro.exam.wjmodules.exam.dto.response.ExamOnlineRespDTO"
+               extends="BaseResultMap">
+    </resultMap>
+
+    <!--去作答会在paper插入一条数据，问卷只能答一次，因此每个用户在paper只有一条数据，列表过滤分三种情况：
+    1、用户还未作答，此时paper表没有该用户的数据；
+    2、用户点击了去作答，但未交卷，此时paper表state为0；
+    3、选择了完全开放不用通过部门id过滤，选择部门开放则通过部门id过滤-->
+    <select id="online" resultMap="OnlineResultMap">
+        SELECT t.* FROM(
+            SELECT
+                t2.*
+            FROM
+                (
+                SELECT
+                    ex.*
+                FROM
+                    wj_exam ex
+                LEFT JOIN wj_exam_depart d ON ex.id = d.exam_id
+                LEFT JOIN wj_paper p ON ex.id = p.exam_id
+                WHERE
+                    ( SELECT count( t.id ) FROM wj_paper t WHERE t.user_id = #{reqDTO.userId} AND t.exam_id=ex.id) = 0
+                AND (
+                    ex.open_type = 1
+                OR ( ex.open_type = 2 AND d.depart_id = #{reqDTO.deptId} ))
+                <if test="reqDTO.params!=null">
+                    <if test="reqDTO.params.title!=null and reqDTO.params.title!=''">
+                        AND ex.title LIKE '%${reqDTO.params.title}%'
+                    </if>
+
+                    <if test="reqDTO.params.openType!=null">
+                        AND ex.open_type=#{reqDTO.params.openType}
+                    </if>
+                </if>
+                ) t2
+            UNION
+            SELECT
+                t1.*
+            FROM
+                (
+                SELECT
+                    ex.*
+                FROM
+                    wj_exam ex
+                LEFT JOIN wj_paper w ON ex.id = w.exam_id
+                WHERE
+                    w.user_id = #{reqDTO.userId}
+                AND w.state = 0
+                <if test="reqDTO.params!=null">
+                    <if test="reqDTO.params.title!=null and reqDTO.params.title!=''">
+                        AND ex.title LIKE '%${reqDTO.params.title}%'
+                    </if>
+
+                    <if test="reqDTO.params.openType!=null">
+                        AND ex.open_type=#{reqDTO.params.openType}
+                    </if>
+                </if>
+                ) t1
+        ) t ORDER BY t.create_time DESC
+    </select>
+
+</mapper>

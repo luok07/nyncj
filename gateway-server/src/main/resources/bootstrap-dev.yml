@@ -1,0 +1,42 @@
+server:
+  port: 8091
+spring:
+  application:
+    name: gateway-server
+  profiles:
+    # 环境配置
+    active: dev
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        group: PUBLIC_GROUP
+        namespace: 5a14798d-0988-413c-82ae-d9917c7b7a10
+      config:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: PUBLIC_GROUP
+        namespace: 5a14798d-0988-413c-82ae-d9917c7b7a10
+#        shared-configs:
+#          - application-${spring.profiles.active}.${spring.cloud.nacos.config.file-extension}
+    sentinel:
+      # 取消控制台懒加载
+      eager: true
+      transport:
+        port: 8719
+        # 控制台地址
+        dashboard:  127.0.0.1:8080
+    datasource:
+      ds1:
+        nacos:
+          # 修改为本地Nacos服务器地址
+          server-addr: localhost:8848
+          dataId: sentinel-sz-gateway
+          groupId: DEFAULT_GROUP
+          data-type: json
+          rule-type: flow

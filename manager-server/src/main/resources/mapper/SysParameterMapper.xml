@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysParameterDao">
+    <resultMap id="sysParameterMap" type="com.zdww.agro.manager.model.SysParameter">
+        <id column="PARA_ID" property="paraId"/>
+        <result column="PARA_TYPE_ID" property="paraTypeId"/>
+        <result column="PARA_CODE" property="paraCode"/>
+        <result column="PARA_NAME" property="paraName"/>
+        <result column="PARA_SEQ" property="paraSeq"/>
+        <result column="PARA_STATE" property="paraState"/>
+        <result column="UPDATE_TIME" property="updateTime"/>
+    </resultMap>
+    <select id="getAllParameter" resultMap="sysParameterMap">
+        select * from sys_parameter
+        <where>
+            PARA_TYPE_ID = #{paraTypeId}
+        </where>
+        <if test="pageSize != 0 and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+    <!--通过paraId查询菜单信息-->
+    <select id="findByParaId" parameterType="String" resultMap="sysParameterMap">
+        SELECT * FROM sys_parameter
+        <where>
+            <if test="paraId != null">
+                PARA_ID = #{paraId}
+            </if>
+        </where>
+    </select>
+    <!-- 获取sysParameter列表 -->
+    <select id="sysParametersList" resultMap="sysParameterMap">
+        select * from sys_parameter
+        <where>
+                1 = 1
+            <if test="paraName != null and paraName.length() > 0">
+                AND PARA_NAME like concat(concat('%',#{paraName}),'%') AND
+            </if>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+         order by PARA_TYPE_ID desc
+        <if test="pageSize != null and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <!-- 通过code获取参数 -->
+    <select id="getParameterByCode" parameterType="String" resultMap="sysParameterMap">
+        select * from sys_parameter
+        <where>
+                1 = 1
+            <if test="paraId != null and paraId.length() > 0">
+                AND PARA_ID != #{paraId}
+            </if>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND PARA_TYPE_ID = #{paraTypeId}
+            </if>
+            <if test="code != null and code.length() > 0">
+                AND PARA_CODE = #{code}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据SysParameterType的id获取sysParameter列表 -->
+    <select id="sysParametersListById" resultMap="sysParameterMap">
+        select * from sys_parameter
+        <where>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+         order by PARA_ID desc
+        <if test="pageSize != null and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+    <!-- 根据SysParameterType的id获取sysParameterType列表的总量 -->
+    <select id="sysParameterSize" resultType="Integer">
+        select count(*) from sys_parameter
+        <where>
+                1 = 1
+            <if test="paraName != null and paraName.length() > 0">
+                AND PARA_NAME = #{paraName} AND
+            </if>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+    </select>
+    <!-- 获取sysParameterType列表的总量 -->
+    <select id="sysParameterSizeById" resultType="Integer">
+        select count(*) from sys_parameter
+        <where>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+    </select>
+    <!-- 新建sysParameter信息 -->
+    <insert id="insertSysParameter">
+        <selectKey keyProperty="paraId" resultType="String" order="BEFORE">
+            select replace(uuid(),'-','') from dual;
+        </selectKey>
+        insert into sys_parameter (PARA_ID,PARA_TYPE_ID,PARA_CODE,PARA_NAME,PARA_SEQ,PARA_STATE,UPDATE_TIME)
+        values
+        (#{sysParameter.paraId},#{sysParameter.paraTypeId},#{sysParameter.paraCode},#{sysParameter.paraName},
+        #{sysParameter.paraSeq},#{sysParameter.paraState},#{sysParameter.updateTime})
+    </insert>
+    <!-- 通过paraTypeId删除关系 -->
+    <delete id="deleteSysParameters">
+        delete from sys_parameter
+        <where>
+            <if test="groupId !=null">
+                PARA_ID in
+                <foreach collection="groupId" item="item" index="index"
+                         open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </delete>
+    <!-- 通过paraId修改 -->
+    <update id="updateSysParameter">
+        update
+        sys_parameter
+        set
+        PARA_TYPE_ID = #{sysParameter.paraTypeId},
+        PARA_CODE = #{sysParameter.paraCode},
+        PARA_NAME = #{sysParameter.paraName},
+        PARA_SEQ = #{sysParameter.paraSeq},
+        PARA_STATE = #{sysParameter.paraState},
+        UPDATE_TIME=#{sysParameter.updateTime}
+        <where>
+            PARA_ID = #{sysParameter.paraId}
+        </where>
+    </update>
+
+    <!--通过参数名查询参数-->
+    <select id="findByParaName" parameterType="String" resultMap="sysParameterMap">
+        SELECT * FROM sys_parameter
+        <where>
+            <if test="paraName != null and paraName.length() > 0">
+                PARA_NAME = #{paraName}
+            </if>
+        </where>
+    </select>
+
+    <!--获取表字段类型参数-->
+    <select id="getFieldTypeList" resultType="java.util.HashMap">
+        SELECT
+            sp.PARA_ID AS paraId,
+            sp.PARA_CODE AS paraCode,
+            sp.PARA_NAME AS paraName
+        FROM
+            sys_parameter sp
+        LEFT JOIN sys_parameter_type t ON sp.PARA_TYPE_ID = t.PARA_TYPE_ID
+        WHERE
+            t.PARA_TYPE_NAME = #{paraTypeName}
+        ORDER BY sp.PARA_CODE
+    </select>
+    <select id="sysParametersListMapById" resultType="java.util.Map">
+        select p.PARA_NAME as 'paraName',p.PARA_CODE as 'paraCode'
+        from sys_parameter p
+        <where>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+    </select>
+
+    <!--第三方接口-->
+    <!--获取参数列表-->
+    <select id="getSyncAllParameter" resultType="java.util.Map">
+        select
+        PARA_NAME AS paraName,
+        PARA_ID AS paraId,
+        UPDATE_TIME AS updateTime,
+        PARA_STATE AS paraState,
+        PARA_TYPE_ID AS paraTypeId,
+        PARA_CODE AS paraCode
+        from sys_parameter
+        <where>
+            PARA_TYPE_ID = #{paraTypeId}
+            <if test="createDate != null and createDate.length() > 0">
+            AND UPDATE_TIME = #{createDate}
+            </if>
+        </where>
+    </select>
+
+    <!--获取参数数量-->
+    <select id="getParameter" resultType="Integer">
+        select COUNT(*) from sys_parameter
+        <where>
+            PARA_TYPE_ID = #{paraTypeId}
+        </where>
+    </select>
+
+    <!--删除参数-->
+    <delete id="deleteSyncPara">
+        DELETE FROM sys_parameter
+        <where>
+            PARA_ID = #{paraId}
+        </where>
+    </delete>
+
+    <!--获取单个参数-->
+    <select id="getOneParameterSync" resultType="java.util.Map">
+        SELECT * FROM sys_parameter
+        <where>
+            PARA_ID = #{paraId}
+        </where>
+    </select>
+</mapper>

@@ -1,0 +1,20 @@
+server:
+  port: 8501
+spring:
+  application:
+    name: data-jurisdiction-server
+  profiles:
+    # 环境配置
+    active: prod
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+      config:
+        server-addr: 192.168.10.50:8848
+        #prefix: ${spring.application.name}
+        file-extension: yml
+        ext‐config[0]:
+          data‐id: data-jurisdiction-server-dev.yml
+          group: DEFAULT_GROUP
+          refresh: true

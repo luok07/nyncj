@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.DashboardMapper">
+    <select id="findList" resultType="com.zdww.agro.bi.core.entity.Dashboard">
+        SELECT
+        `id`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `name`,
+        `type`,
+        `mini_image`,
+        `setting`,
+        `project_id`,
+        `dashboard_model_id`,
+        `status`,
+        `is_template`,
+        `comment`,
+        `industry_id`,
+        `is_public`,
+        `is_publish`,
+        `public_key`,
+        `public_url`,
+        `start_time`,
+        `end_time`,
+        `current_version`
+        FROM
+        `dashboard`
+        <where>
+            <if test="isTemplate != null">
+                `is_template` = #{isTemplate}
+            </if>
+            <if test="userId != null">
+                and `create_user_id` = #{userId}
+            </if>
+            <if test="name !=null and name!=''">
+                and `name` like CONCAT('%',#{name},'%')
+            </if>
+            <if test="projectId != null">
+                and `project_id` = #{projectId}
+            </if>
+            <if test="status != null">
+                and `status` = #{status}
+            </if>
+            <if test="del != null">
+                and `deleted_flag` = #{del}
+            </if>
+            <if test="startTime != null and endTime!=null">
+                and `create_Time` between #{startTime} and #{endTime}
+            </if>
+            <if test="isPublic != null">
+                and `is_public` = #{isPublic}
+            </if>
+
+            <if test="industryId != null">
+                and `industry_id` = #{industryId}
+            </if>
+        </where>
+        ORDER BY `update_time` DESC
+
+    </select>
+    <select id="getOne" resultType="com.zdww.agro.bi.core.entity.Dashboard">
+        SELECT `id`,
+               `create_user_id`,
+               `update_user_id`,
+               `create_time`,
+               `update_time`,
+               `deleted_flag`,
+               `name`,
+               `type`,
+               `mini_image`,
+               `setting`,
+               `project_id`,
+               `dashboard_model_id`,
+               `status`,
+               `is_template`,
+               `comment`,
+               `industry_id`,
+               `is_public`,
+               `is_publish`,
+               `public_key`,
+               `public_url`,
+               `start_time`,
+               `end_time`,
+               `current_version`
+        FROM `dashboard`
+        where `deleted_flag` = false
+          and `create_user_id` = #{userId}
+          and `name` = #{name}
+
+    </select>
+    <select id="findDashboardByProperty" resultType="com.zdww.agro.bi.core.entity.Dashboard">
+        SELECT
+        `id`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `name`,
+        `type`,
+        `mini_image`,
+        `setting`,
+        `project_id`,
+        `dashboard_model_id`,
+        `status`,
+        `is_template`,
+        `comment`,
+        `industry_id`,
+        `is_public`,
+        `is_publish`,
+        `public_key`,
+        `public_url`,
+        `start_time`,
+        `end_time`,
+        `current_version`
+        FROM
+        `dashboard`
+        <where>
+            `is_template` = true
+            <if test="name !=null and name!=''">
+                and `name` like CONCAT('%',#{name},'%')
+            </if>
+            <if test="projectId != null">
+                and `project_id` = #{projectId}
+            </if>
+
+            <if test="dashboardModelId != null">
+                and `dashboard_model_id` = #{dashboardModelId}
+            </if>
+            <if test="status != null">
+                and `status` = #{status}
+            </if>
+            <if test="deletedFlag != null">
+                and `deleted_flag` = #{deletedFlag}
+            </if>
+            <if test="startTime != null and endTime!=null">
+                and `create_Time` between #{startTime} and #{endTime}
+            </if>
+            <if test="industryId != null">
+                and `industry_id` = #{industryId}
+            </if>
+
+            <if test="`isPublic` != null">
+                and `is_public` = #{isPublic}
+            </if>
+
+            <if test="`createUserId` != null">
+                and `create_user_id` = #{createUserId}
+            </if>
+        </where>
+
+    </select>
+</mapper>

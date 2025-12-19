@@ -1,0 +1,21 @@
+server:
+  port: 8888
+  servlet:
+    context-path: /uaa
+spring:
+  application:
+    name: oauth-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 114.217.49.31:8845
+#        group: PRODUCT_GROUP
+#        namespace: 216ba1e6-07ae-4fb3-adb3-0dd9f6da8bc1
+      config:
+        server-addr: 114.217.49.31:8845
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+#        namespace: 6ef58dc1-68f1-435d-83f5-e1de272d3b36

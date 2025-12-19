@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.wjmodules.paper.mapper.WjPaperQuAnswerMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.wjmodules.paper.entity.PaperQuAnswer">
+        <id column="id" property="id" />
+        <result column="paper_id" property="paperId" />
+        <result column="answer_id" property="answerId" />
+        <result column="qu_id" property="quId" />
+        <result column="checked" property="checked" />
+        <result column="sort" property="sort" />
+        <result column="abc" property="abc" />
+        <result column="answer_object" property="answerObject" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`paper_id`,`answer_id`,`qu_id`,`checked`,`sort`,`abc`,`answer_object`
+    </sql>
+
+    <resultMap id="ListResultMap"
+               type="com.zdww.agro.exam.wjmodules.paper.dto.ext.PaperQuAnswerExtDTO"
+               extends="BaseResultMap">
+        <result column="image" property="image" />
+        <result column="content" property="content" />
+    </resultMap>
+
+
+    <select id="list" resultMap="ListResultMap">
+        SELECT pa.`id`,pa.`paper_id`,pa.`answer_id`,pa.`qu_id`,pa.`checked`,qa.content,qa.image,qa.analysis as abc,pa.sort,pa.`answer_object`
+        FROM wj_paper_qu_answer pa
+        LEFT JOIN wj_qu_answer qa ON pa.answer_id=qa.id
+        WHERE pa.paper_id=#{paperId} AND pa.qu_id=#{quId}
+        ORDER BY pa.sort
+    </select>
+
+    <select id="listForShow" resultMap="ListResultMap">
+        SELECT pa.`id`,pa.`paper_id`,pa.`answer_id`,pa.`qu_id`,pa.`checked`,qa.content,qa.image,qa.analysis as abc,pa.sort
+        FROM wj_paper_qu_answer pa
+        LEFT JOIN wj_qu_answer qa ON pa.answer_id=qa.id
+        WHERE pa.paper_id=#{paperId} AND pa.qu_id=#{quId}
+        ORDER BY qa.analysis ASC
+    </select>
+
+
+</mapper>

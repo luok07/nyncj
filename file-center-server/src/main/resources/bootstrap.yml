@@ -1,0 +1,28 @@
+server:
+  port: 8504
+spring:
+  application:
+    name: file-center-server
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 220MB
+      # 设置总上传的文件大小
+      max-request-size: 220MB
+  profiles:
+    # 环境配置
+    active: dev
+  cloud:
+    nacos:
+      discovery:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+      config:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        #prefix: ${spring.application.name}
+        file-extension: yml
+        ext‐config[0]:
+          data‐id: file-center-server-dev.yml
+          group: DEFAULT_GROUP
+          refresh: true

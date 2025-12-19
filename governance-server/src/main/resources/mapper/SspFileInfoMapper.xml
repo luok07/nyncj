@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zdww.agro.governanceserver.mapper.SspFileInfoMapper">
+
+    <resultMap type="com.zdww.agro.governanceserver.entity.SspFileInfo" id="BaseResultMap">
+                                    <id column="id" property="id"/>
+                                                <result property="fileName" column="file_name"/>
+                                                <result property="fileMine" column="file_mine"/>
+                                                <result property="fileSize" column="file_size"/>
+                                                <result property="fileUrl" column="file_url"/>
+                                                <result property="bizId" column="biz_id"/>
+                                                <result property="createBy" column="create_by"/>
+                                                <result property="createTime" column="create_time"/>
+                                                <result property="status" column="status"/>
+                        </resultMap>
+    <insert id="save" parameterType="com.zdww.agro.governanceserver.entity.SspFileInfo">
+
+       INSERT INTO ssp_file_info
+       (`id`,
+       `file_name`,
+       `file_mine`,
+       `file_size`,
+       `file_url`,
+       `biz_id`,
+       `create_by`,
+       `create_time`,
+       `status`,
+        `type`)
+       VALUES
+       (#{file.id},
+       #{file.fileName},
+       #{file.fileMine},
+       #{file.fileSize},
+       #{file.fileUrl},
+       #{file.bizId},
+       #{file.createBy},
+       #{file.createTime},
+       #{file.status},
+        #{file.type});
+
+    </insert>
+
+</mapper>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DfmDataPowerMapper">
+    
+    <resultMap type="DfmDataPower" id="DfmDataPowerResult">
+        <result property="id"    column="id"    />
+        <result property="ruleField"    column="rule_field"    />
+        <result property="ruleCondition"    column="rule_condition"    />
+        <result property="ruleValue"    column="rule_value"    />
+        <result property="conditionDescribe"    column="condition_describe"    />
+        <result property="state"    column="state"    />
+        <result property="environmentIdentify"    column="environment_identify"    />
+        <result property="interfaceId"    column="interface_id"    />
+    </resultMap>
+
+    <sql id="selectDfmDataPowerVo">
+        select id, rule_field, rule_condition, rule_value, condition_describe, state, environment_identify, interface_id from dfm_data_power
+    </sql>
+
+    <select id="selectDfmDataPowerList" parameterType="DfmDataPower" resultMap="DfmDataPowerResult">
+        <include refid="selectDfmDataPowerVo"/>
+        <where>
+            <if test="interfaceId != null  and interfaceId != ''"> and interface_id = #{interfaceId}</if>
+            <if test="ruleField != null  and ruleField != ''"> and rule_field=#{ruleField}</if>
+            <if test="ruleCondition != null  and ruleCondition != ''"> and rule_condition=#{ruleCondition}</if>
+            <if test="ruleValue != null  and ruleValue != ''"> and rule_value=#{ruleValue}</if>
+            <if test="conditionDescribe != null  and conditionDescribe != ''"> and condition_describe=#{conditionDescribe}</if>
+            <if test="state != null  and state != ''"> and state=#{state}</if>
+            <if test="environmentIdentify != null  and environmentIdentify != ''"> and environment_identify=#{environmentIdentify}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmDataPowerById" parameterType="Long" resultMap="DfmDataPowerResult">
+        <include refid="selectDfmDataPowerVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmDataPower" parameterType="DfmDataPower" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_data_power
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="ruleField != null  and ruleField != ''">rule_field,</if>
+            <if test="ruleCondition != null  and ruleCondition != ''">rule_condition,</if>
+            <if test="ruleValue != null  and ruleValue != ''">rule_value,</if>
+            <if test="conditionDescribe != null  and conditionDescribe != ''">condition_describe,</if>
+            <if test="state != null  and state != ''">state,</if>
+            <if test="environmentIdentify != null  and environmentIdentify != ''">environment_identify,</if>
+            <if test="interfaceId != null ">interface_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="ruleField != null  and ruleField != ''">#{ruleField},</if>
+            <if test="ruleCondition != null  and ruleCondition != ''">#{ruleCondition},</if>
+            <if test="ruleValue != null  and ruleValue != ''">#{ruleValue},</if>
+            <if test="conditionDescribe != null  and conditionDescribe != ''">#{conditionDescribe},</if>
+            <if test="state != null  and state != ''">#{state},</if>
+            <if test="environmentIdentify != null  and environmentIdentify != ''">#{environmentIdentify},</if>
+            <if test="interfaceId != null ">#{interfaceId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmDataPower" parameterType="DfmDataPower">
+        update dfm_data_power
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="ruleField != null  and ruleField != ''">rule_field = #{ruleField},</if>
+            <if test="ruleCondition != null  and ruleCondition != ''">rule_condition = #{ruleCondition},</if>
+            <if test="ruleValue != null  and ruleValue != ''">rule_value = #{ruleValue},</if>
+            <if test="conditionDescribe != null  and conditionDescribe != ''">condition_describe = #{conditionDescribe},</if>
+            <if test="state != null  and state != ''">state = #{state},</if>
+            <if test="environmentIdentify != null  and environmentIdentify != ''">environment_identify = #{environmentIdentify},</if>
+            <if test="interfaceId != null ">interface_id = #{interfaceId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmDataPowerById" parameterType="Long">
+        delete from dfm_data_power where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmDataPowerByIds" parameterType="String">
+        delete from dfm_data_power where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteDfmDataPowerByInterfaceId" parameterType="Long">
+        delete from dfm_data_power where interface_id = #{interfaceId}
+    </delete>
+
+</mapper>

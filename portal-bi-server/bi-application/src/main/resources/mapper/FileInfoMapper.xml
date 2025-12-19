@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.FileInfoMapper">
+    <insert id="save" parameterType="com.zdww.agro.bi.core.entity.FileInfo">
+        insert into `file_info2`(`name`,`type`,`size`,`file_key`,`file`)
+        values(#{name}, #{type}, #{size}, #{fileKey}, #{file});
+    </insert>
+    <select id="getOne" resultType="com.zdww.agro.bi.core.entity.FileInfo">
+        SELECT
+            `id`,
+            `name`,
+            `type`,
+            `size`,
+            `file_key`,
+            `file`
+        FROM
+            `file_info2`
+        WHERE `file_key` = #{fileKey}
+        LIMIT 0, 1 ;
+    </select>
+
+</mapper>

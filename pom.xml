@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.zdww.agro</groupId>
+    <artifactId>szsn-parent</artifactId>
+    <packaging>pom</packaging>
+    <version>1.0.0-SNAPSHOT</version>
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <java.version>1.8</java.version>
+        <skipTests>true</skipTests>
+        <common-lib.version>1.0.0-SNAPSHOT</common-lib.version>
+        <oauth.verson>1.0.0-SNAPSHOT</oauth.verson>
+        <gateway-server.version>1.0.0-SNAPSHOT</gateway-server.version>
+        <manager-api.version>1.0.0-SNAPSHOT</manager-api.version>
+        <manager-sync-api.version>1.0.0-SNAPSHOT</manager-sync-api.version>
+        <manager-server.version>1.0.0-SNAPSHOT</manager-server.version>
+        <portal-server.version>1.0.0-SNAPSHOT</portal-server.version>
+        <exam-server.version>1.0.0-SNAPSHOT</exam-server.version>
+        <governance-server.version>1.0.0-SNAPSHOT</governance-server.version>
+        <iot-server.version>1.0.0-SNAPSHOT</iot-server.version>
+        <iot-sync-client.version>1.0.0-SNAPSHOT</iot-sync-client.version>
+        <!--<catalog-api.version>1.0.0</catalog-api.version>
+        <exchange-api.version>1.0.0</exchange-api.version>-->
+        <spring.boot.version>2.1.13.RELEASE</spring.boot.version>
+        <spring.cloud.version>Greenwich.SR6</spring.cloud.version>
+        <spring.cloud.alibaba.version>2.1.3.RELEASE</spring.cloud.alibaba.version>
+
+        <!--add-->
+        <activiti.version>6.0.0</activiti.version>
+        <activiti-server.version>1.0.0-SNAPSHOT</activiti-server.version>
+        <activiti-api.version>1.0.0</activiti-api.version>
+        <apache.xmlgraphics.version>1.7</apache.xmlgraphics.version>
+        <pagehelper.boot.version>1.2.5</pagehelper.boot.version>
+        <!--add-->
+
+        <!-- Devops配置 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <java.version>1.8</java.version>
+        <spring-cloud.version>Finchley.M5</spring-cloud.version>
+        <commonslang3.version>3.4</commonslang3.version>
+        <!--sonar 的地址 -->
+        <sonar.host.url>http://10.18.100.71:9000</sonar.host.url>
+        <!--<sonar.report.export.path>/report/sonar-report.json</sonar.report.export.path>-->
+        <!--源代码路径 -->
+        <sonar.sources>src/main/</sonar.sources>
+        <!--测试代码路径 -->
+        <!--<sonar.tests>src/test/</sonar.tests>-->
+        <!-- 生成结果方式-->
+        <sonar.issuesReport.html.enable>true</sonar.issuesReport.html.enable>
+        <sonar.issuesReport.json.enable>true</sonar.issuesReport.json.enable>
+        <!-- 分析插件-->
+        <sonar.java.coveragePlugin>jacoco</sonar.java.coveragePlugin>
+        <sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
+        <!-- 报表组件路径-->
+        <sonar.jacoco.reportPaths>${project.build.directory}/coverage-reports/jacoco-ut.exec</sonar.jacoco.reportPaths>
+        <!-- 报表组件数据文件路径-->
+        <jacoco.dataFile>${project.build.directory}/coverage-reports/jacoco-ut.exec</jacoco.dataFile>
+        <sonar.language>java</sonar.language>
+        <!-- sonar 扫描使用的验证token ，重要-->
+        <sonar.login>5e5b6fdc2fd1d0f9ebabc6c8b66a102e950fbea1</sonar.login>
+        <!-- Devopts配置 -->
+    </properties>
+
+    <modules>
+        <module>common-lib</module>
+        <module>oauth-server</module>
+        <module>gateway-server</module>
+        <module>portal-server</module>
+        <module>manager-server</module>
+        <module>manager-api</module>
+		    <module>activiti-server</module>
+        <module>file-center-server</module>
+        <module>data-jurisdiction-server</module>
+        <module>message-center-server</module>
+        <module>manager-sync-api</module>
+<!--        <module>oauth-client</module>-->
+        <module>portal-bi-server</module>
+        <module>governance-server</module>
+        <module>exam-server</module>
+        <module>iot-server</module>
+        <module>iot-sync-client</module>
+    </modules>
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring.boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring.cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring.cloud.alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <finalName>${project.artifactId}-${project.version}</finalName>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>2.3.7.RELEASE</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <plugin>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.7.0</version>
+                <configuration>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <encoding>UTF-8</encoding>
+                    <compilerArguments>
+                    <verbose />
+                    <!-- 将jdk的依赖jar打入项目中，这样项目中使用的jdk的依赖就尅正常使用 -->
+<!--                    <bootclasspath>${java.home}/lib/rt.jar;${java.home}/lib/jce.jar;${java.home}/lib/jsse.jar</bootclasspath>-->
+                </compilerArguments>
+                    <compilerArgs>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+            <plugin>
+                <artifactId>maven-deploy-plugin</artifactId>
+                <version>2.8.2</version>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <skipTests>true</skipTests>
+                    <testFailureIgnore>true</testFailureIgnore>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+<!--    <repositories>-->
+<!--        <repository>-->
+<!--            <id>aliyun-repos</id>-->
+<!--            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>-->
+<!--            <snapshots>-->
+<!--                <enabled>false</enabled>-->
+<!--            </snapshots>-->
+<!--        </repository>-->
+<!--        <repository>-->
+<!--            <id>jcenter</id>-->
+<!--            <url>http://jcenter.bintray.com</url>-->
+<!--            <snapshots>-->
+<!--                <enabled>false</enabled>-->
+<!--            </snapshots>-->
+<!--        </repository>-->
+<!--        <repository>-->
+<!--            <id>spring-snapshots</id>-->
+<!--            <name>Spring Snapshots</name>-->
+<!--            <url>https://repo.spring.io/snapshot</url>-->
+<!--            <snapshots>-->
+<!--                <enabled>true</enabled>-->
+<!--            </snapshots>-->
+<!--        </repository>-->
+<!--        <repository>-->
+<!--            <id>devops-release</id>-->
+<!--            <name>devops-release</name>-->
+<!--            <url>http://10.18.101.56:8081/repository/devops-release/</url>-->
+<!--            <releases>-->
+<!--                <enabled>true</enabled>-->
+<!--            </releases>-->
+<!--            <snapshots>-->
+<!--                <enabled>false</enabled>-->
+<!--            </snapshots>-->
+<!--        </repository>-->
+<!--    </repositories>-->
+
+    <pluginRepositories>
+        <pluginRepository>
+            <id>spring-snapshots</id>
+            <name>Spring Snapshots</name>
+            <url>https://repo.spring.io/snapshot</url>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </pluginRepository>
+        <pluginRepository>
+            <id>aliyun-plugin</id>
+            <url>http://maven.aliyun.com/nexus/content/groups/public/</url>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </pluginRepository>
+    </pluginRepositories>
+
+    <distributionManagement>
+        <repository>
+            <id>devops-release</id>
+            <name>devops-release</name>
+            <url> http://10.18.101.56:8081/repository/devops-release/</url>
+        </repository>
+        <snapshotRepository>
+            <id>devops-snapshots</id>
+            <name>devops-snapshots</name>
+            <url>http://10.18.101.56:8081/repository/devops-snapshots/</url>
+        </snapshotRepository>
+    </distributionManagement>
+    <repositories>
+        <repository>
+            <id>devops-release</id>
+            <name>devops-release</name>
+            <url> http://10.18.101.56:8081/repository/devops-release/</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>false</enabled>
+            </snapshots>
+        </repository>
+        <repository>
+            <id>ali</id>
+            <url>http://maven.aliyun.com/nexus/content/groups/public</url>
+            <releases>
+                <enabled>true</enabled>
+            </releases>
+            <snapshots>
+                <enabled>true</enabled>
+            </snapshots>
+        </repository>
+    </repositories>
+
+
+</project>

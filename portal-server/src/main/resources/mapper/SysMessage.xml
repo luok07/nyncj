@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.portal.mapper.SysMessageMapper">
+    <resultMap id="userMessage" type="com.zdww.agro.portal.model.SysMessage">
+        <id column="MESSAGE_ID" property="messageId" />
+        <result column="USER_ID" property="userId" />
+        <result column="AGENCY_MATTER_NAME" property="agencyMatterName" />
+        <result column="AGENCY_MATTER_CONTENT" property="agencyMatterContent" />
+        <result column="AGENCY_TYPE" property="agencyType" />
+        <result column="MATTER_TYPE" property="matterType" />
+        <result column="URGENCY_DEGREE" property="urgencyDegree" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="AGENCY_END_TIME" property="agencyEndTime" />
+        <result column="MATTER_STATUS" property="matterStatus" />
+        <result column="LOGIN_ACCOUNT" property="loginAccount" />
+        <result column="INIT_MESSAGE_ID" property="initMessageId" />
+    </resultMap>
+    <!--根据userId获取系统消息-->
+    <select id="getUserMsg" resultMap="userMessage" parameterType="java.lang.String">
+        select * from sys_message where 1=1
+        <if test="messageId != null and messageId != '' ">
+            and MESSAGE_ID=  #{messageId}
+        </if>
+    </select>
+    <insert id="save" >
+        insert into sys_message(MESSAGE_ID,USER_ID,INIT_MESSAGE_ID,LOGIN_ACCOUNT,AGENCY_MATTER_NAME,AGENCY_MATTER_CONTENT,MATTER_TYPE,
+        CREATE_TIME,MATTER_STATUS,AGENCY_TYPE)
+        values (#{messageId},#{userId},#{initMessageId},#{loginAccount},#{agencyMatterName},#{agencyMatterContent},
+        #{matterType},#{createTime},#{matterStatus},#{agencyType})
+    </insert>
+<update id="updateUserMsgStatus">
+    UPDATE sys_message SET
+    MATTER_STATUS = #{sysMessage.matterStatus}
+    <where>
+        MESSAGE_ID = #{sysMessage.messageId}
+    </where>
+</update>
+<!--查询消息列表-->
+    <select id="getMessageList" resultMap="userMessage">
+        select * from sys_message
+        where
+        AGENCY_TYPE = #{agencyType}
+        <if test="userAcctId != null and userAcctId != '' ">
+            and USER_ID = #{userAcctId}
+        </if>
+        <if test="loginAccount != null and loginAccount != '' ">
+            and LOGIN_ACCOUNT = #{loginAccount}
+        </if>
+        <if test="status != null and status != '' ">
+            and MATTER_STATUS = #{status}
+        </if>
+        ORDER BY CREATE_TIME desc
+        <if test="pageSize != 0 and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <select id="getMessageByUserId" resultMap="userMessage">
+        select * from sys_message
+        where
+        <if test="userAcctId != null and userAcctId != '' ">
+            USER_ID = #{userAcctId}
+        </if>
+        <if test="loginAccount != null and loginAccount != '' ">
+            LOGIN_ACCOUNT = #{loginAccount}
+        </if>
+    </select>
+
+    <select id="getByInitMessageId" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sys_message
+        WHERE
+            INIT_MESSAGE_ID = #{initMessageId}
+    </select>
+
+    <update id="updateStatusByInitMessageId">
+        UPDATE sys_message SET
+        MATTER_STATUS = '0'
+        <where>
+            INIT_MESSAGE_ID = #{initMessageId}
+        </where>
+    </update>
+
+    <select id="getUnhandleList" resultMap="userMessage">
+        SELECT
+            *
+        FROM
+            sys_message t
+        WHERE
+            t.AGENCY_TYPE = '2'
+        AND t.MATTER_STATUS='1'
+        AND t.LOGIN_ACCOUNT=  #{loginAccount}
+        ORDER BY t.CREATE_TIME desc
+        limit #{start},#{pageSize}
+    </select>
+
+    <select id="getUnReadList" resultMap="userMessage">
+        SELECT
+            *
+        FROM
+            sys_message t
+        WHERE
+            t.AGENCY_TYPE = '1'
+        AND t.MATTER_STATUS='1'
+        AND t.LOGIN_ACCOUNT=  #{loginAccount}
+        ORDER BY t.CREATE_TIME desc
+        limit #{start},#{pageSize}
+    </select>
+
+    <select id="isUserExist" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            message_statistic
+        WHERE
+            login_account = #{loginAccount}
+    </select>
+
+    <update id="updateMessageTotal">
+        update message_statistic set
+        unread_total=#{unreadTotal},unhandle_total=#{unhandleTotal},handle_done_total=#{handleTotal}
+        where login_account = #{loginAccount}
+    </update>
+
+    <insert id="insetMessageTotal">
+        INSERT INTO message_statistic (
+            login_account,
+            unread_total,
+            unhandle_total,
+            handle_done_total
+        )
+        VALUES
+            (#{loginAccount},#{unreadTotal},#{unhandleTotal},#{handleTotal});
+    </insert>
+
+    <update id="updateMailTotal">
+        update message_statistic set
+        unread_mail_total=#{unreadMailTotal}
+        where login_account = #{loginAccount}
+    </update>
+
+    <update id="updateTodayHandleNum">
+        update message_statistic set
+        present_day_handle_done=#{todayHandleTotal}
+        where login_account = #{loginAccount}
+    </update>
+    <select id="getLoginAccountById" resultType="java.lang.String">
+        SELECT LOGIN_ACCOUNT FROM sys_account WHERE USER_ACCT_ID=#{userId}
+    </select>
+
+    <select id="getLabelMessageTotal" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            message_statistic
+        WHERE
+            login_account = #{loginAccount}
+    </select>
+</mapper>

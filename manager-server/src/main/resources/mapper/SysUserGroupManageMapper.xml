@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysUserGroupDao">
+    <resultMap id="userGroupMap" type="com.zdww.agro.manager.model.SysUserGroupEntity">
+        <id column="id" property="id" />
+        <result column="user_group_code" property="userGroupCode" />
+        <result column="user_group_name" property="userGroupName" />
+        <result column="create_at" property="createAt" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="update_at" property="updateAt" />
+        <result column="del_flag" property="delFlag" />
+        <result column="status" property="status" />
+    </resultMap>
+    <!--获取用户组表数据-->
+    <select id="userGroupList"  resultMap="userGroupMap">
+        select * from t_user_group t where del_flag='0'
+        <if test="userGroupName != null and userGroupName != '' ">
+           and t.user_group_name =  #{userGroupName}
+        </if>
+        <if test="pageSize != 0 and start != null">
+          limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <insert id="addUserGroup">
+        INSERT INTO t_user_group
+        (user_group_code,user_group_name,create_time,update_time,del_flag,status)
+        VALUES
+        (#{sysUserGroupEntity.userGroupCode},#{sysUserGroupEntity.userGroupName},#{sysUserGroupEntity.createTime}
+        ,#{sysUserGroupEntity.updateTime},#{sysUserGroupEntity.delFlag},#{sysUserGroupEntity.status})
+    </insert>
+    <!--编辑用户组信息-->
+    <update id="editUserGroup">
+        UPDATE t_user_group SET
+        user_group_name = #{sysUserGroupEntity.userGroupName},
+        update_time = #{sysUserGroupEntity.updateTime},
+        del_flag = #{sysUserGroupEntity.delFlag}
+        <where>
+            id = #{sysUserGroupEntity.id}
+        </where>
+    </update>
+
+    <update id="updateState">
+        UPDATE t_user_group
+        SET del_flag = '1'
+        WHERE
+            id = #{id}
+    </update>
+
+    <select id="getUserGroupById" resultMap="userGroupMap">
+        SELECT
+            *
+        FROM
+            t_user_group
+        WHERE
+            id = #{id}
+    </select>
+
+    <select id="getUserGroupByCode" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            t_user_group_binding
+        WHERE
+            user_group_code = #{userGroupCode}
+    </select>
+
+    <select id="getUserGroupByUserId" resultType="java.util.HashMap">
+        SELECT
+         g.`user_group_code` as userGroupCode,
+         g.`user_group_name` as userGroupName
+        FROM t_user_group g,t_user_group_binding b
+        WHERE b.`user_group_code` = g.`user_group_code`
+        AND b.`user_id` = #{userId}
+
+    </select>
+
+    <select id="getUserGroup" resultMap="userGroupMap">
+        SELECT
+            *
+        FROM
+            t_user_group t
+        WHERE del_flag='0'
+    </select>
+
+    <select id="getDistributionUserGroup" resultType="java.lang.String">
+        SELECT
+            user_group_code AS userGroupCode
+        FROM
+            t_user_group_binding
+        WHERE
+            user_id = #{userAcctId}
+    </select>
+
+    <select id="deleteByUserId">
+        DELETE
+        FROM
+            t_user_group_binding
+        WHERE
+            user_id = #{userAcctId}
+    </select>
+
+    <insert id="saveUserGroupBinding" >
+        INSERT INTO t_user_group_binding
+        (user_id,user_group_code,create_time,update_time)
+        VALUES
+        <foreach collection="relList"  separator="," item="map">
+            (
+            #{map.userAcctId}, #{map.userGroupCode}, #{map.createTime},#{map.updateTime}
+            )
+        </foreach>
+    </insert>
+
+    <select id="getAllDepts" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            frame_ou
+    </select>
+
+    <select id="getAllUsers" resultType="java.util.HashMap">
+        SELECT
+            u.USERGUID as userAcctId,
+            u.LOGINID as loginAccount,
+            u.PASSWORD as loginPassword,
+            u.DISPLAYNAME as userName,
+            u.SEX as userSex,
+            u.updatepwd as createTime,
+            d.OUNAME as mechanismName
+        FROM
+            frame_user u
+        LEFT JOIN frame_ou d ON u.OUGUID = d.OUGUID
+    </select>
+    <!--启用用户组信息-->
+    <update id="startUserGroup" parameterType="string">
+        UPDATE t_user_group SET
+        status = '0'
+        <where>
+            <if test="id != null and id.length() > 0">
+                id = #{id}
+            </if>
+        </where>
+    </update>
+    <!--停用用户组信息-->
+    <update id="stopUserGroup" parameterType="string">
+        UPDATE t_user_group SET
+        status = '1'
+        <where>
+            <if test="id != null and id.length() > 0">
+                id = #{id}
+            </if>
+        </where>
+    </update>
+    <select id="findUserGroup" resultMap="userGroupMap">
+        SELECT
+            *
+        FROM
+            t_user_group t
+        WHERE
+            user_group_name = #{userGroupName}
+    </select>
+</mapper>

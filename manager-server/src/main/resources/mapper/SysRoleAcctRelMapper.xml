@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysRoleAcctRelDao">
+    <resultMap id="roleAcctRelMap" type="com.zdww.agro.manager.model.SysRoleAcctRel">
+        <id column="ROLE_ACCT_ID" property="roleAcctId" />
+        <result column="ROLE_ID" property="roleId" />
+        <result column="USER_ACCT_ID" property="userAcctId" />
+    </resultMap>
+
+    <!--通过账号id查询用户角色实体-->
+    <select id="findByUserAcctId" parameterType="String" resultMap="roleAcctRelMap">
+        SELECT * FROM sys_role_acct_rel
+        <where>
+            <if test="userAcctId != null and userAcctId.length() > 0">
+                USER_ACCT_ID = #{userAcctId}
+            </if>
+        </where>
+    </select>
+
+    <!--通过roleId查询用户角色实体-->
+    <select id="findByRoleId" parameterType="String" resultMap="roleAcctRelMap">
+        SELECT * FROM sys_role_acct_rel
+        <where>
+            <if test="roleId != null and roleId.length() > 0">
+                ROLE_ID = #{roleId}
+            </if>
+        </where>
+    </select>
+
+    <!--删除用户角色表中的信息-->
+    <delete id="deleteRoleAcct" parameterType="String">
+        DELETE FROM sys_role_acct_rel
+        <where>
+            ROLE_ACCT_ID = #{roleAcctId}
+        </where>
+    </delete>
+
+    <!--根据roleId删除用户角色表中的信息-->
+    <delete id="deleteRoleAcctId" parameterType="String">
+        DELETE FROM sys_role_acct_rel
+        <where>
+            ROLE_ID = #{roleId}
+        </where>
+    </delete>
+
+    <!--保存用户角色信息-->
+    <insert id="saveUserRole" parameterType="String">
+        <selectKey keyProperty="roleAcctId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+        INSERT INTO sys_role_acct_rel
+        (ROLE_ACCT_ID,ROLE_ID,USER_ACCT_ID)
+        VALUES
+        (#{roleAcctId},#{roleId},#{userAcctId})
+    </insert>
+    <insert id="saveUserMechanism" parameterType="String">
+        <selectKey keyProperty="acctMechanismId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+       INSERT INTO sys_account_mechanism_rel
+        (ACCT_MECHANISM_ID,MECHANISM_ID,USER_ACCT_ID)
+        VALUES
+        (#{acctMechanismId},#{mechanismId},#{userAcctId})
+    </insert>
+
+    <insert id="insertRoleAcctRel">
+        INSERT INTO sys_role_acct_rel (
+            ROLE_ACCT_ID,
+            ROLE_ID,
+            USER_ACCT_ID
+        )
+        VALUES
+        <foreach collection="roleList" item="map" separator=",">
+            (
+            #{map.userRoleRelId}, #{map.roleId}, #{map.userAcctId}
+            )
+        </foreach>
+    </insert>
+
+    <insert id="insertMechanismAcctRel">
+        INSERT INTO sys_account_mechanism_rel (
+            ACCT_MECHANISM_ID,
+            USER_ACCT_ID,
+            MECHANISM_ID
+        )
+        VALUES
+        <foreach collection="mechanismList" item="map" separator=",">
+            (
+            #{map.userMechanismRelId}, #{map.userAcctId}, #{map.mechanismId}
+            )
+        </foreach>
+    </insert>
+
+    <delete id="deleteUserRoleRel">
+        DELETE
+        FROM
+            sys_role_acct_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </delete>
+
+    <delete id="deleteUserMechanismRel">
+        DELETE
+        FROM
+            sys_account_mechanism_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </delete>
+</mapper>

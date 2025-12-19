@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.message.mapper.MessageQuotaMapper">
+    
+    <resultMap type="MessageQuota" id="MessageQuotaResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="appName"    column="app_name"    />
+        <result property="totalCapacity"    column="total_capacity"    />
+        <result property="usedQuantity"    column="used_quantity"    />
+        <result property="surplus"    column="surplus"    />
+        <result property="capacityUnit"    column="capacity_unit"    />
+        <result property="alertContact"    column="alert_contact"    />
+        <result property="contactTel"    column="contact_tel"    />
+    </resultMap>
+
+    <sql id="selectMessageQuotaVo">
+        select id, app_id, app_name, total_capacity, used_quantity, surplus, capacity_unit, alert_contact, contact_tel from dfm_message_quota
+    </sql>
+
+    <select id="selectMessageQuotaList" parameterType="MessageQuota" resultMap="MessageQuotaResult">
+        <include refid="selectMessageQuotaVo"/>
+        <where>  
+            <if test="appId != null  and appId != ''"> and app_id = #{appId}</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat('%', #{appName}, '%')</if>
+            <if test="totalCapacity != null "> and total_capacity = #{totalCapacity}</if>
+            <if test="usedQuantity != null "> and used_quantity = #{usedQuantity}</if>
+            <if test="surplus != null "> and surplus = #{surplus}</if>
+            <if test="capacityUnit != null  and capacityUnit != ''"> and capacity_unit = #{capacityUnit}</if>
+            <if test="alertContact != null  and alertContact != ''"> and alert_contact = #{alertContact}</if>
+            <if test="contactTel != null  and contactTel != ''"> and contact_tel = #{contactTel}</if>
+        </where>
+    </select>
+    
+    <select id="selectMessageQuotaById" parameterType="Long" resultMap="MessageQuotaResult">
+        <include refid="selectMessageQuotaVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertMessageQuota" parameterType="MessageQuota" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_message_quota
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="appId != null">app_id,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="totalCapacity != null">total_capacity,</if>
+            <if test="usedQuantity != null">used_quantity,</if>
+            <if test="surplus != null">surplus,</if>
+            <if test="capacityUnit != null">capacity_unit,</if>
+            <if test="alertContact != null">alert_contact,</if>
+            <if test="contactTel != null">contact_tel,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="appId != null">#{appId},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="totalCapacity != null">#{totalCapacity},</if>
+            <if test="usedQuantity != null">#{usedQuantity},</if>
+            <if test="surplus != null">#{surplus},</if>
+            <if test="capacityUnit != null">#{capacityUnit},</if>
+            <if test="alertContact != null">#{alertContact},</if>
+            <if test="contactTel != null">#{contactTel},</if>
+         </trim>
+    </insert>
+
+    <update id="updateMessageQuota" parameterType="MessageQuota">
+        update dfm_message_quota
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="totalCapacity != null">total_capacity = #{totalCapacity},</if>
+            <if test="usedQuantity != null">used_quantity = #{usedQuantity},</if>
+            <if test="surplus != null">surplus = #{surplus},</if>
+            <if test="capacityUnit != null">capacity_unit = #{capacityUnit},</if>
+            <if test="alertContact != null">alert_contact = #{alertContact},</if>
+            <if test="contactTel != null">contact_tel = #{contactTel},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteMessageQuotaById" parameterType="Long">
+        delete from dfm_message_quota where id = #{id}
+    </delete>
+
+    <delete id="deleteMessageQuotaByIds" parameterType="String">
+        delete from dfm_message_quota where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.message.mapper.DfmMessageJournalMapper">
+    
+    <resultMap type="DfmMessageJournal" id="DfmMessageJournalResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="appName"    column="app_name"    />
+        <result property="typeName"    column="type_name"    />
+        <result property="sendDate"    column="send_date"    />
+        <result property="content"    column="content"    />
+    </resultMap>
+
+    <sql id="selectDfmMessageJournalVo">
+        select id, app_id, app_name, type_name, send_date, content from dfm_message_journal
+    </sql>
+
+    <select id="selectDfmMessageJournalList" parameterType="DfmMessageJournal" resultMap="DfmMessageJournalResult">
+        <include refid="selectDfmMessageJournalVo"/>
+        <where>  
+            <if test="appId != null  and appId != ''"> and app_id = #{appId}</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat('%', #{appName}, '%')</if>
+            <if test="typeName != null  and typeName != ''"> and type_name like concat('%', #{typeName}, '%')</if>
+            <if test="sendDate != null "> and send_date = #{sendDate}</if>
+            <if test="content != null  and content != ''"> and content = #{content}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmMessageJournalById" parameterType="Long" resultMap="DfmMessageJournalResult">
+        <include refid="selectDfmMessageJournalVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmMessageJournal" parameterType="DfmMessageJournal" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_message_journal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="appId != null">app_id,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="typeName != null">type_name,</if>
+            <if test="sendDate != null">send_date,</if>
+            <if test="content != null">content,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="appId != null">#{appId},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="typeName != null">#{typeName},</if>
+            <if test="sendDate != null">#{sendDate},</if>
+            <if test="content != null">#{content},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmMessageJournal" parameterType="DfmMessageJournal">
+        update dfm_message_journal
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="typeName != null">type_name = #{typeName},</if>
+            <if test="sendDate != null">send_date = #{sendDate},</if>
+            <if test="content != null">content = #{content},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmMessageJournalById" parameterType="Long">
+        delete from dfm_message_journal where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmMessageJournalByIds" parameterType="String">
+        delete from dfm_message_journal where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

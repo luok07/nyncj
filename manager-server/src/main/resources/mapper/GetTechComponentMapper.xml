@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.GetTechComponentDao">
+
+    <!--获取用户信息-->
+    <select id="getAccountMap" resultType="java.util.Map" parameterType="String">
+        SELECT
+            t.USER_ACCT_ID as userAcctId,
+            t.LOGIN_ACCOUNT as loginAccount,
+            t.LOGIN_PASSWORD as loginPassword,
+            t.USER_NAME as userName,
+            t.USER_TYPE as userType,
+            t.DEL_STATE as delState,
+            t.USER_STATE as userState
+        FROM
+            sys_account t
+        WHERE
+            t.USER_ACCT_ID = #{userAcctId}
+    </select>
+    <!--获取用户应用信息-->
+    <select id="getAccountApp" resultType="java.util.Map" parameterType="String">
+        SELECT
+            a.app_code AS appCode,
+            a.name AS appName
+        FROM
+            szsn_gateway.t_app a
+            LEFT JOIN sys_acct_application_rel r ON r.APP_CODE = a.APP_CODE
+            LEFT JOIN sys_account c ON c.USER_ACCT_ID = r.USER_ACCT_ID
+        WHERE
+            c.USER_ACCT_ID = #{userAcctId}
+
+    </select>
+
+    <!--获取用户角色信息-->
+    <select id="getAccountRole" resultType="java.util.Map" parameterType="String">
+        SELECT
+            r.ROLE_ID as roleId,
+            r.ROLE_NAME as roleName,
+            r.ROLE_CODE as roleCode,
+            r.APP_CODE as appCode
+        FROM
+            sys_role r
+            LEFT JOIN sys_role_acct_rel sr ON sr.ROLE_ID = r.ROLE_ID
+            LEFT JOIN sys_account sa ON sa.USER_ACCT_ID = sr.USER_ACCT_ID
+        <where>
+            <if test="userAcctId != null and userAcctId.length()>0">
+                sa.USER_ACCT_ID = #{userAcctId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getAppRoleList" resultType="java.util.Map" parameterType="String">
+        SELECT
+            s.ROLE_ID as roleId,
+            s.ROLE_NAME as roleName,
+            s.ROLE_DESC as roleDesc
+        FROM
+            sys_role s
+        WHERE s.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getAppAccountList" resultType="java.util.Map" parameterType="String">
+        SELECT
+        sa.*
+        FROM
+            sys_account sa
+        LEFT JOIN sys_acct_application_rel sr on sr.USER_ACCT_ID = sa.USER_ACCT_ID
+        LEFT JOIN szsn_gateway.t_app t on t.APP_CODE = sr.APP_CODE
+        <where>
+            <if test="appCode != null and appCode.length() > 0">
+                t.APP_CODE = #{appCode}
+            </if>
+        </where>
+    </select>
+
+    <select id="getRoleAccountList" resultType="java.util.Map" parameterType="String">
+        SELECT
+            sa.*
+        FROM
+            sys_account sa
+            LEFT JOIN sys_acct_application_rel sr ON sr.USER_ACCT_ID = sa.USER_ACCT_ID
+            LEFT JOIN szsn_gateway.t_app t ON t.app_code = sr.APP_CODE
+            LEFT JOIN sys_role_acct_rel srar ON srar.USER_ACCT_ID = sa.USER_ACCT_ID
+            LEFT JOIN sys_role r ON r.ROLE_ID = srar.ROLE_ID
+        <where>
+        1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+            AND t.app_code = #{appCode}
+        </if>
+        <if test="roleId != null and roleId.length() > 0">
+            AND r.ROLE_ID = #{roleId}
+        </if>
+        </where>
+    </select>
+
+    <select id="getAuthorizeAppList" resultType="java.util.Map">
+        SELECT
+            p.app_code AS appCode,
+            p.name AS appName
+        FROM
+            sys_acct_application_rel t LEFT JOIN szsn_gateway.t_app p ON t.APP_CODE = p.app_code
+        WHERE
+            t.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getBusinessManager" resultType="java.util.Map">
+        SELECT
+            t.USER_ACCT_ID AS userAcctId,
+            t.LOGIN_ACCOUNT AS logingAccount,
+            t.USER_NAME AS userName
+        FROM
+            (
+                SELECT
+                    s.*
+                FROM
+                    sys_acct_application_rel r
+                LEFT JOIN sys_account s ON r.USER_ACCT_ID = s.USER_ACCT_ID
+                WHERE
+                    r.APP_CODE = #{appCode}
+                ORDER BY
+                    s.CREATE_TIME DESC
+            ) t
+        LIMIT 1
+    </select>
+
+</mapper>

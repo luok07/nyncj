@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.modules.qu.mapper.QuAnswerMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.modules.qu.entity.QuAnswer">
+        <id column="id" property="id" />
+        <result column="qu_id" property="quId" />
+        <result column="is_right" property="isRight" />
+        <result column="image" property="image" />
+        <result column="content" property="content" />
+        <result column="analysis" property="analysis" />
+        <result column="answerSort" property="answerSort" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`qu_id`,`is_right`,`image`,`content`,`analysis`, `answerSort`
+    </sql>
+
+    <select id="queryQuAnswerCount" resultType="INTEGER">
+        SELECT COUNT(*) AS quAnswerCount
+        FROM el_qu_answer
+        where qu_id = #{quId}
+    </select>
+
+    <select id="queryBlankCountByExamId" resultType="INTEGER">
+        SELECT COUNT(*)
+        FROM el_qu_answer eqa
+        LEFT JOIN el_qu_repo eqr ON eqa.qu_id = eqr.qu_id
+        LEFT JOIN el_exam_repo exr ON eqr.repo_id = exr.repo_id
+        WHERE exr.exam_id = #{examId} AND eqr.qu_type = 4
+    </select>
+
+    <select id="queryBlankCountByRepoId" resultType="INTEGER">
+        SELECT COUNT(*)
+        FROM el_qu_answer eqa
+        LEFT JOIN el_qu_repo eqr ON eqa.qu_id = eqr.qu_id
+        WHERE eqr.repo_id = #{repoId} AND eqr.qu_type = 4
+    </select>
+
+    <delete id="removeByQuIds">
+        delete from el_qu_answer
+        where qu_id in
+        <foreach collection="quIds" item="quId" open="(" close=")" separator=",">
+            #{quId}
+        </foreach>
+    </delete>
+</mapper>

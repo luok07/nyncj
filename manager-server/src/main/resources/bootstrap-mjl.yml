@@ -1,0 +1,19 @@
+server:
+  port: 8070
+spring:
+  application:
+    name: manager-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: localhost:8848
+        group: DEFAULT_GROUP
+        namespace: 8f02a8a7-c092-4f65-a0b5-c845454cfca2
+      config:
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+        namespace: 8f02a8a7-c092-4f65-a0b5-c845454cfca2

@@ -1,0 +1,630 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysMechanismDao">
+    <resultMap id="mechanismMap" type="com.zdww.agro.manager.model.SysMechanismEntity">
+        <id column="MECHANISM_ID" property="mechanismId"/>
+        <result column="MECHANISM_NAME" property="mechanismName"/>
+        <result column="MECHANISM_CODE" property="mechanismCode"/>
+        <result column="MECHANISM_TYPE" property="mechanismType"/>
+        <result column="AREA_CODE" property="areaCode"/>
+        <result column="PARENT_MECHANISM_CODE" property="parentMechanismCode"/>
+        <result column="MECHANISM_STATE" property="mechanismState"/>
+        <result column="MECHANISM_SEQ" property="mechanismSeq"/>
+        <result column="CREATE_TIME" property="createTime"/>
+        <result column="OPE_ACCT_ID" property="opeAcctId"/>
+        <result column="SYNC_SIGN" property="syncSign"/>
+        <result column="IDENTIFIER" property="identifier"/>
+        <result column="APP_CODE" property="appCode"/>
+        <result column="SOCIAL_CREDIT_CODE" property="socialCreditCode"/>
+    </resultMap>
+
+    <select id="getMechanismList" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS mechanismId,
+            m.MECHANISM_NAME AS mechanismName,
+            m.MECHANISM_CODE AS mechanismCode,
+            m.MECHANISM_TYPE AS mechanismType,
+            m.AREA_CODE AS areaCode,
+            m.PARENT_MECHANISM_CODE AS parentMechanismCode,
+            m.MECHANISM_STATE AS mechanismState,
+            m.MECHANISM_SEQ AS mechanismSeq,
+            m.CREATE_TIME AS createTime
+        FROM sys_mechanism m
+        WHERE APP_CODE = #{appCode}
+        AND m.MECHANISM_STATE = '1'
+        ORDER BY m.MECHANISM_SEQ
+    </select>
+
+    <select id="getMechanismOne" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS mechanismId,
+            m.MECHANISM_NAME AS mechanismName,
+            m.MECHANISM_CODE AS mechanismCode,
+            m.MECHANISM_TYPE AS mechanismType,
+            m.AREA_CODE AS areaCode,
+            m.PARENT_MECHANISM_CODE AS parentMechanismCode,
+            m.MECHANISM_STATE AS mechanismState,
+            m.MECHANISM_SEQ AS mechanismSeq,
+            m.CREATE_TIME AS createTime
+        FROM sys_mechanism m
+        <where>
+            <if test="mechanismCode != null and mechanismCode.length() > 0">
+                AND m.MECHANISM_CODE = #{mechanismCode}
+            </if>
+        </where>
+        ORDER BY m.MECHANISM_SEQ
+    </select>
+    <!--通过父级机构id获取机构树-->
+    <select id="getMechanismTree" parameterType="String" resultMap="mechanismMap">
+        SELECT * FROM sys_mechanism
+        <where>
+            MECHANISM_STATE='1'
+            <choose>
+                <when test="parentMechanismCode != null and parentMechanismCode.length() > 0">
+                    and PARENT_MECHANISM_CODE = #{parentMechanismCode}
+                </when>
+                <otherwise>
+                    and PARENT_MECHANISM_CODE IS NULL OR PARENT_MECHANISM_CODE = ''
+                </otherwise>
+            </choose>
+        </where>
+        ORDER BY MECHANISM_SEQ
+    </select>
+
+    <!--新增机构信息-->
+    <insert id="insertMechanism">
+        INSERT INTO sys_mechanism
+        (MECHANISM_ID,DEPT_ID,MECHANISM_NAME,MECHANISM_CODE,MECHANISM_TYPE,AREA_CODE,PARENT_MECHANISM_CODE,MECHANISM_STATE,MECHANISM_SEQ,CREATE_TIME,OPE_ACCT_ID,SYNC_SIGN,IDENTIFIER,APP_CODE)
+        VALUES (#{mechanismEntity.mechanismId},#{mechanismEntity.deptId},#{mechanismEntity.mechanismName},#{mechanismEntity.mechanismCode},#{mechanismEntity.mechanismType},#{mechanismEntity.areaCode},#{mechanismEntity.parentMechanismCode},#{mechanismEntity.mechanismState}
+        ,#{mechanismEntity.mechanismSeq},#{mechanismEntity.createTime},#{mechanismEntity.opeAcctId},#{mechanismEntity.syncSign},#{mechanismEntity.identifier},#{mechanismEntity.appCode})
+    </insert>
+
+    <!--通过机构id查询机构信息-->
+    <select id="getMechanismById" parameterType="String" resultMap="mechanismMap">
+        SELECT * FROM sys_mechanism
+        <where>
+            <if test="mechanismId != null and mechanismId.length() > 0">
+                MECHANISM_ID = #{mechanismId}
+            </if>
+        </where>
+    </select>
+
+    <!--通过机构CODE查询机构信息-->
+    <select id="getMechanismByCode" parameterType="String" resultType="String">
+        SELECT MECHANISM_ID FROM sys_mechanism
+        <where>
+            <if test="mechanismCode != null and mechanismCode.length() > 0">
+                MECHANISM_CODE = #{mechanismCode}
+            </if>
+        </where>
+    </select>
+
+    <!--删除机构信息-->
+    <delete id="deleteMechanism" parameterType="String">
+        DELETE FROM sys_mechanism
+        WHERE MECHANISM_ID = #{mechanismId}
+    </delete>
+
+    <!--更新机构信息-->
+    <update id="updateMechanism">
+        UPDATE sys_mechanism SET
+        MECHANISM_NAME = #{mechanismEntity.mechanismName},
+        MECHANISM_CODE = #{mechanismEntity.mechanismCode},
+        MECHANISM_TYPE = #{mechanismEntity.mechanismType},
+        MECHANISM_SEQ = #{mechanismEntity.mechanismSeq},
+        PARENT_MECHANISM_CODE = #{mechanismEntity.parentMechanismCode},
+        MECHANISM_STATE=#{mechanismEntity.mechanismState},
+        AREA_CODE = #{mechanismEntity.areaCode},
+        OPE_ACCT_ID = #{mechanismEntity.opeAcctId},
+        CREATE_TIME = #{mechanismEntity.createTime},
+        SOCIAL_CREDIT_CODE = #{mechanismEntity.socialCreditCode}
+        <where>
+            MECHANISM_ID = #{mechanismEntity.mechanismId}
+        </where>
+    </update>
+
+    <select id="getRootNode"  resultMap="mechanismMap">
+        SELECT
+          *
+        FROM sys_mechanism m
+        WHERE (m.PARENT_MECHANISM_CODE is null or m.PARENT_MECHANISM_CODE = '')
+        AND m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getChildrenMechanism"  resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS 'mechanismId',
+            m.MECHANISM_CODE AS 'id',
+            case when m.PARENT_MECHANISM_CODE='' then m.APP_CODE ELSE m.PARENT_MECHANISM_CODE END 'parentId',
+            m.MECHANISM_NAME AS 'title',
+            m.APP_CODE AS 'appCode',
+            p.name AS 'appName',
+            m.MECHANISM_SEQ AS 'seq',
+            m.MECHANISM_ID AS 'value'
+        FROM
+            sys_mechanism m
+        LEFT JOIN szsn_gateway.t_app p ON m.APP_CODE = p.app_code
+        WHERE
+            MECHANISM_STATE = '1'
+        AND m.PARENT_MECHANISM_CODE = #{parentMechanismCode}
+        AND m.APP_CODE = #{appCode}
+        ORDER BY
+            m.MECHANISM_SEQ
+    </select>
+    <!--获取机构树数据-->
+    <select id="getTree" parameterType="String" resultType="java.util.HashMap">
+        SELECT
+        m.MECHANISM_ID   AS 'mechanismId',
+        m.MECHANISM_CODE AS 'id',
+        IFNULL(m.PARENT_MECHANISM_CODE, '') AS 'parentId',
+        m.MECHANISM_NAME AS 'title',
+        m.MECHANISM_SEQ  AS 'seq'
+        FROM sys_mechanism m,
+        (SELECT getMechanismChildrenList(#{mechanismCode}) AS cids) t
+        WHERE LOCATE(MECHANISM_CODE,cids)>0
+        and APP_CODE = #{appCode}
+        and MECHANISM_STATE='1'
+        ORDER BY m.MECHANISM_SEQ;
+    </select>
+    <select id="getAppOfMechanism" resultType="java.util.HashMap">
+        SELECT
+            p.app_code AS id,
+            p. NAME AS title
+        FROM
+            (
+                SELECT
+                    m.APP_CODE
+                FROM
+                    sys_mechanism m
+                GROUP BY
+                    m.APP_CODE
+            ) t
+        LEFT JOIN szsn_gateway.t_app p ON t.APP_CODE = p.app_code
+        ORDER BY
+			p.APP_CODE DESC
+    </select>
+
+    <!-- 采集平台获取机构树数据 -->
+    <select id="getTreeByType" parameterType="String" resultType="java.util.HashMap">
+        SELECT
+        b.MECHANISM_ID   AS 'mechanismId',
+        b.MECHANISM_CODE AS 'id',
+        IFNULL(b.PARENT_MECHANISM_CODE, '') AS 'parentId',
+        b.MECHANISM_NAME AS 'title',
+        b.MECHANISM_SEQ AS 'seq',
+        b.AREA_CODE AS 'areaCode'
+        FROM sys_mechanism b
+        WHERE b.MECHANISM_TYPE = #{mechanismType}
+        AND(
+        (LENGTH(getSubRegionCode(b.AREA_CODE)) = LENGTH(getSubRegionCode(#{areaCode})) + 2
+        AND LENGTH(b.MECHANISM_CODE) = LENGTH(#{mechanismCode}))
+        OR b.MECHANISM_CODE LIKE CONCAT(#{mechanismCode}, '%'))
+        ORDER BY b.MECHANISM_CODE,b.MECHANISM_SEQ
+    </select>
+
+    <!-- 采集平台省级账号获取机构树数据 -->
+    <select id="getTreeByTypeSh" parameterType="String" resultType="java.util.HashMap">
+        SELECT
+        b.MECHANISM_ID   AS 'mechanismId',
+        b.MECHANISM_CODE AS 'id',
+        IFNULL(b.PARENT_MECHANISM_CODE, '') AS 'parentId',
+        b.MECHANISM_NAME AS 'title',
+        b.MECHANISM_SEQ AS 'seq',
+        b.AREA_CODE AS 'areaCode',
+        b.MECHANISM_TYPE AS mechanismType
+        FROM sys_mechanism b
+        WHERE 1 = 1
+        AND(
+        (LENGTH(getSubRegionCode(b.AREA_CODE)) = LENGTH(getSubRegionCode(#{areaCode})) + 2
+        AND (b.MECHANISM_TYPE = #{mechanismType} OR b.MECHANISM_TYPE = '1'))
+        OR b.MECHANISM_CODE LIKE CONCAT(#{mechanismCode}, '%'))
+        ORDER BY b.MECHANISM_CODE,b.MECHANISM_SEQ
+    </select>
+
+    <!--判断机构名称是否唯一-->
+    <select id="isUnique" parameterType="String" resultType="Integer">
+        SELECT COUNT(*) FROM sys_mechanism
+        <where>
+            1 = 1
+            <if test="mechanismCode != null and mechanismCode.length() > 0">
+                and MECHANISM_CODE != #{mechanismCode}
+            </if>
+            <if test="mechanismName != null and mechanismName.length() > 0">
+                and MECHANISM_NAME = #{mechanismName}
+            </if>
+        </where>
+    </select>
+
+    <!--通过机构名称查询机构信息-->
+    <select id="getMechanismByMechanismName" parameterType="String" resultMap="mechanismMap">
+        SELECT * FROM sys_mechanism
+        <where>
+            <if test="mechanismName != null and mechanismName.length() > 0">
+                MECHANISM_NAME = #{mechanismName}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectParentByMechanismCode" parameterType="String" resultType="java.util.HashMap">
+        SELECT
+        m.MECHANISM_ID,
+        m.MECHANISM_CODE,
+        m.MECHANISM_NAME
+        FROM
+        sys_mechanism m
+        WHERE
+        LOCATE(
+        m.MECHANISM_CODE,
+        getParentMechanismCodes (
+        #{mechanismCode}
+        ))>0
+    </select>
+    <select id="getMaxCode" resultType="java.lang.String">
+        SELECT MAX(MECHANISM_CODE) from sys_mechanism where PARENT_MECHANISM_CODE=#{mechanismCode}
+    </select>
+
+    <!--获取所有的临时表数据-->
+    <select id="getAllMechanismMiddleData" resultType="java.util.HashMap">
+        select * from sys_mechanism_middle a
+        order by a.MECHANISM_CODE
+    </select>
+
+    <!--删除所有临时表数据-->
+    <delete id="deleteAllMechanismMiddleData">
+        DELETE FROM sys_mechanism_middle
+    </delete>
+
+    <!--删除所有表数据-->
+    <delete id="deleteAllMechanismData">
+        DELETE FROM sys_mechanism
+    </delete>
+
+
+    <!--查出所有的同步状态为0的数据-->
+    <select id="getMechanismBySyncSign" resultType="java.util.HashMap">
+        select * from sys_mechanism t where t.SYNC_SIGN = '0'
+    </select>
+
+    <!--向临时表sys_mechanism_middle添加数据-->
+    <insert id="addMechanismMiddle">
+        INSERT INTO sys_mechanism_middle
+        (MECHANISM_ID,MECHANISM_NAME,MECHANISM_CODE,MECHANISM_TYPE,AREA_CODE,PARENT_MECHANISM_CODE,MECHANISM_STATE,MECHANISM_SEQ,CREATE_TIME,OPE_ACCT_ID,SYNC_SIGN,IDENTIFIER)
+        VALUES
+        (#{mechanismMiddleEntity.mechanismId},#{mechanismMiddleEntity.mechanismName},#{mechanismMiddleEntity.mechanismCode},#{mechanismMiddleEntity.mechanismType},
+        #{mechanismMiddleEntity.areaCode},#{mechanismMiddleEntity.parentMechanismCode},#{mechanismMiddleEntity.mechanismState},
+        #{mechanismMiddleEntity.mechanismSeq},#{mechanismMiddleEntity.createTime},#{mechanismMiddleEntity.opeAcctId},
+        #{mechanismMiddleEntity.syncSign},#{mechanismMiddleEntity.identifier})
+    </insert>
+
+    <!--将sys_mechanism中数据同步标识改为1-->
+    <update id="updateMechanismSyncSign">
+        update sys_mechanism  set SYNC_SIGN = '1'
+        <where>
+            MECHANISM_ID = #{mechanismId}
+        </where>
+    </update>
+
+    <!--将sys_mechanism中数据数据状态改为无效 -->
+    <update id="updateMechanismState">
+        update sys_mechanism  set SYNC_SIGN = '0',MECHANISM_STATE = '0',IDENTIFIER = '3'
+        <where>
+            MECHANISM_CODE = #{mechanismCode}
+        </where>
+    </update>
+
+    <!--通过机构名称查询机构临时表信息-->
+    <select id="getMechanismMiddleByMechanismName" parameterType="String" resultType="java.lang.String">
+        SELECT MECHANISM_ID FROM sys_mechanism_middle
+        <where>
+            <if test="mechanismName != null and mechanismName.length() > 0">
+                MECHANISM_NAME = #{mechanismName}
+            </if>
+        </where>
+    </select>
+
+    <!--删除临时表机构信息-->
+    <delete id="deleteMechanismMiddle" parameterType="String">
+        DELETE FROM sys_mechanism_middle
+        WHERE MECHANISM_ID = #{mechanismId}
+    </delete>
+
+    <!--更新sys_mechanism数据-->
+    <update id="updateMechanismData">
+        UPDATE sys_mechanism set SYNC_SIGN = '0',IDENTIFIER = '2'
+        <if test="mechanismName != null and mechanismName.length() > 0">
+            ,MECHANISM_NAME = #{mechanismName}
+        </if>
+        <if test="parentMechanismCode != null and parentMechanismCode.length() > 0">
+            ,PARENT_MECHANISM_CODE = #{parentMechanismCode}
+        </if>
+        <if test="mechanismType != null and mechanismType.length() > 0">
+            ,MECHANISM_TYPE = #{mechanismType}
+        </if>
+        <where>
+            MECHANISM_CODE = #{mechanismCode}
+        </where>
+    </update>
+
+    <!--根据mechanismCode获取机构表数据-->
+    <select id="getMechanismByVagueMechanismName" parameterType="String" resultType="java.util.HashMap">
+        SELECT t.MECHANISM_ID FROM sys_mechanism t
+        <where>
+            <if test="mechanismName != null and mechanismName.length() > 0">
+                t.MECHANISM_NAME like CONCAT(CONCAT('%',#{mechanismName}),'%')
+            </if>
+        </where>
+    </select>
+
+    <!--从测试数据库ykchr中机构信息中间表t_org_view获取数据-->
+    <select id="getMechanismByTempView" resultType="java.util.HashMap">
+        SELECT * FROM ykchr.dbo.t_org_view where OA != '0'
+    </select>
+    <!--更新人事系统机构表中的信息标识字段OA为已同步-->
+    <update id="updateTempViewMechanism">
+        UPDATE ykchr.dbo.t_org_view set OA = '0'
+        <where>
+            b0110_0 = #{mechanismCode}
+        </where>
+    </update>
+
+    <!--通过机构编码查询机构临时表信息-->
+    <select id="getMechanismMiddleByMechanismCode" parameterType="String" resultType="java.lang.String">
+        SELECT MECHANISM_ID FROM sys_mechanism_middle
+        <where>
+            <if test="mechanismCode != null and mechanismCode.length() > 0">
+                MECHANISM_CODE = #{mechanismCode}
+            </if>
+        </where>
+    </select>
+
+    <!--删除临时表sys_mechanism_middle_oa机构信息-->
+    <delete id="deleteMechanismMiddleOa" parameterType="Integer">
+        DELETE FROM sys_mechanism_middle_oa
+        WHERE  MECHANISM_CODE = #{mechanismCode}
+    </delete>
+
+    <!--删除临时表sys_mechanism_middle_yqgx机构信息-->
+    <delete id="deleteMechanismMiddleYqgx" parameterType="Integer">
+        DELETE FROM sys_mechanism_middle_yqgx
+        WHERE  MECHANISM_CODE = #{mechanismCode}
+    </delete>
+
+    <select id="getAppMechanismTree" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS 'mechanismId',
+            m.MECHANISM_CODE AS 'id',
+            IFNULL(m.PARENT_MECHANISM_CODE, '') AS 'parentId',
+            m.MECHANISM_NAME AS 'title'
+        FROM
+            sys_mechanism_app m
+        WHERE
+            m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getRootMap" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_CODE AS mechanismCode
+        FROM
+            sys_mechanism_app m
+        WHERE
+            m.APP_CODE = #{appCode}
+        AND m.PARENT_MECHANISM_CODE is null or m.PARENT_MECHANISM_CODE = ''
+    </select>
+    <select id="getMechanismCodeByUserId" resultType="java.lang.String">
+        SELECT
+            m.MECHANISM_CODE
+        FROM
+            sys_account_mechanism_rel r
+        LEFT JOIN sys_mechanism m ON r.MECHANISM_ID = m.MECHANISM_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+    </select>
+    <select id="getSyncMechanismList" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS mechanismId,
+            m.DEPT_ID AS syncMechanismId,
+            m.MECHANISM_NAME AS mechanismName,
+            m.MECHANISM_CODE AS mechanismCode,
+            m.MECHANISM_TYPE AS mechanismType,
+            m.AREA_CODE AS areaCode,
+            m.PARENT_MECHANISM_CODE AS parentMechanismCode,
+            m.MECHANISM_SEQ AS mechanismSeq,
+            m.MECHANISM_TYPE AS mechanismType,
+            m.SOCIAL_CREDIT_CODE AS socialCreditCode,
+            m.APP_CODE AS appCode
+        FROM sys_mechanism m
+        WHERE m.APP_CODE = #{appCode}
+        <if test="createDate != null and createDate.length() > 0">
+          AND  m.CREATE_TIME like concat('%',#{createDate},'%')
+        </if>
+        ORDER BY m.MECHANISM_SEQ
+    </select>
+    <select id="getSyncMechanismOne" resultType="java.util.HashMap">
+        SELECT
+            m.MECHANISM_ID AS mechanismId,
+            m.MECHANISM_NAME AS mechanismName,
+            m.MECHANISM_CODE AS mechanismCode,
+            m.MECHANISM_TYPE AS mechanismType,
+            m.AREA_CODE AS areaCode,
+            m.PARENT_MECHANISM_CODE AS parentMechanismCode,
+            m.MECHANISM_SEQ AS mechanismSeq,
+            m.APP_CODE AS appCode
+        FROM sys_mechanism m
+        WHERE m.APP_CODE = #{appCode}
+        AND m.MECHANISM_CODE = #{mechanismCode}
+        ORDER BY m.MECHANISM_SEQ
+    </select>
+
+    <insert id="insertSyncMechanism">
+        INSERT INTO sys_mechanism
+        (MECHANISM_ID,DEPT_ID,MECHANISM_NAME,MECHANISM_CODE,MECHANISM_TYPE,AREA_CODE,PARENT_MECHANISM_CODE,
+        CREATE_TIME,APP_CODE,MECHANISM_STATE)
+        VALUES (#{paraMap.mechanismId},#{paraMap.deptId},#{paraMap.mechanismName},#{paraMap.mechanismCode},#{paraMap.mechanismType},
+        #{paraMap.areaCode},#{paraMap.parentMechanismCode},#{paraMap.createTime},#{paraMap.appCode},'1')
+    </insert>
+
+    <update id="updateSyncMechanism">
+        UPDATE sys_mechanism SET
+        MECHANISM_NAME = #{paraMap.mechanismName},
+        MECHANISM_CODE = #{paraMap.mechanismCode},
+        MECHANISM_TYPE = #{paraMap.mechanismType},
+        PARENT_MECHANISM_CODE = #{paraMap.parentMechanismCode},
+        AREA_CODE = #{paraMap.areaCode}
+        <where>
+            APP_CODE = #{paraMap.appCode}
+            AND MECHANISM_CODE = #{paraMap.mechanismCode}
+        </where>
+    </update>
+
+    <select id="getMechanismByUserId" resultMap="mechanismMap">
+        SELECT
+            m.*
+        FROM
+            sys_mechanism m
+        LEFT JOIN sys_account_mechanism_rel mr ON m.MECHANISM_ID = mr.MECHANISM_ID
+        WHERE
+            mr.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getMechanismByDeptIdAndAppCode" resultType="java.util.HashMap">
+        SELECT
+            *
+        FROM
+            sys_mechanism m
+        WHERE
+            m.DEPT_ID = #{deptId}
+        AND m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getSyncMechanismByUserId" resultType="java.util.HashMap">
+        SELECT
+            m.APP_CODE as appCode,
+            m.MECHANISM_ID as deptId,
+            m.DEPT_ID as syncDeptId,
+            m.MECHANISM_CODE as deptCode,
+            m.MECHANISM_NAME as deptName,
+            m.AREA_CODE as areaCode,
+            m.CREATE_TIME as createTime
+        FROM
+            sys_account_mechanism_rel r
+        LEFT JOIN sys_mechanism m ON r.MECHANISM_ID = m.MECHANISM_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+        AND m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getRootMechanism" resultType="java.util.HashMap">
+        SELECT
+            s.app_code AS id,
+            0 AS parentId,
+            s.app_code AS value,
+            s.`name` AS title,
+            s.app_code AS appCode,
+            'true' AS isRoot
+        FROM
+            (
+                SELECT
+                    APP_CODE
+                FROM
+                    sys_mechanism
+                GROUP BY
+                    APP_CODE
+            ) m
+        LEFT JOIN szsn_gateway.t_app s ON m.APP_CODE = s.app_code
+        WHERE
+            <choose>
+                <when test="appCode != null and appCode != '' ">
+                    s.app_code = #{appCode}
+                </when>
+                <otherwise>
+                    s.app_code IS NOT NULL
+                </otherwise>
+            </choose>
+    </select>
+
+    <select id="getMechanismByAppCode" resultType="java.util.HashMap">
+         SELECT
+            m.MECHANISM_ID AS 'mechanismId',
+            m.MECHANISM_CODE AS 'id',
+             case when m.PARENT_MECHANISM_CODE='' then m.APP_CODE ELSE m.PARENT_MECHANISM_CODE END 'parentId',
+            m.MECHANISM_NAME AS 'title',
+            m.APP_CODE AS 'appCode',
+            m.MECHANISM_ID AS value,
+            m.MECHANISM_SEQ AS 'seq'
+        FROM
+            sys_mechanism m
+        WHERE
+            MECHANISM_STATE = '1'
+        AND m.APP_CODE = #{appCode}
+        ORDER BY
+            m.MECHANISM_SEQ
+    </select>
+
+    <select id="getAppCodeByMechanismId" resultType="java.lang.String">
+        SELECT DISTINCT
+            m.APP_CODE AS appCode
+        FROM
+            sys_mechanism m
+        WHERE
+            m.MECHANISM_ID IN
+        <foreach item="item" index="index" collection="mechanismIds" open="(" separator="," close=")">
+            #{item}
+        </foreach>
+    </select>
+
+    <select id="getCodeByMechanismType" resultType="java.lang.String">
+        SELECT
+            MAX(MECHANISM_CODE)
+        FROM
+            sys_mechanism
+        WHERE
+            APP_CODE = #{appCode}
+        AND MECHANISM_CODE LIKE CONCAT(#{code},'%')
+    </select>
+
+    <select id="getSubDeptList" resultType="java.util.HashMap">
+        SELECT
+        m.MECHANISM_ID AS 'mechanismId',
+        m.MECHANISM_CODE AS 'id',
+        m.MECHANISM_NAME AS 'title',
+        m.MECHANISM_TYPE AS 'mechanismType',
+        IFNULL(m.PARENT_MECHANISM_CODE, '') AS 'parentId',
+        m.MECHANISM_SEQ  AS 'seq',
+        getRegionLevel(AREA_CODE) AS 'regionLevel'
+        FROM sys_mechanism m
+        <where>
+            <choose>
+                <when test="parentMechanismCode != null and parentMechanismCode.length() > 0">
+                    m.PARENT_MECHANISM_CODE = #{parentMechanismCode}
+                </when>
+                <otherwise>
+                    m.PARENT_MECHANISM_CODE IS NULL OR PARENT_MECHANISM_CODE = ''
+                </otherwise>
+            </choose>
+            <if test="mechanismType != null and mechanismType.length() > 0">
+                AND (m.MECHANISM_TYPE = #{mechanismType} OR m.MECHANISM_TYPE = '0')
+            </if>
+            <if test="appCode != null and appCode.length() > 0">
+                AND m.APP_CODE = #{appCode}
+            </if>
+        </where>
+        ORDER BY m.MECHANISM_SEQ
+    </select>
+
+    <select id="getSubTreeByType" resultType="java.util.HashMap">
+        SELECT
+            b.MECHANISM_ID   AS 'mechanismId',
+            b.MECHANISM_CODE AS 'id',
+            IFNULL(b.PARENT_MECHANISM_CODE, '') AS 'parentId',
+            b.MECHANISM_NAME AS 'title',
+            b.MECHANISM_SEQ AS 'seq',
+            b.AREA_CODE AS 'areaCode',
+            b.MECHANISM_TYPE AS mechanismType
+        FROM sys_mechanism b
+        WHERE (getRegionLevel(b.AREA_CODE) = #{regionLevel}
+        AND b.MECHANISM_TYPE = #{mechanismType}
+        AND b.MECHANISM_CODE LIKE CONCAT(#{mechanismCode}, '%'))
+        AND b.APP_CODE = #{appCode}
+        ORDER BY b.MECHANISM_CODE,b.MECHANISM_SEQ
+    </select>
+</mapper>

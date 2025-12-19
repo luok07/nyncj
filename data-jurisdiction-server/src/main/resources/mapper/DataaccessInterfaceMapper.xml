@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DataaccessInterfaceMapper">
+    
+    <resultMap type="DataaccessInterface" id="DataaccessInterfaceResult">
+        <result property="interfaceId"    column="interface_id"    />
+        <result property="interfaceDescribe"    column="interface_describe"    />
+        <result property="interfaceAddress"    column="interface_address"    />
+        <result property="rnturnDataFormat"    column="rnturn_data_format"    />
+        <result property="requestMethod"    column="request_method"    />
+        <result property="effStartDate"    column="eff_start_date"    />
+        <result property="effEndDate"    column="eff_end_date"    />
+        <result property="dataSourceId"    column="data_source_id"    />
+        <result property="dataSourceName"    column="data_source_name"    />
+        <result property="dataTableName"    column="data_table_name"    />
+        <result property="dataTableDescribe"    column="data_table_describe"    />
+        <result property="state"    column="state"    />
+        <result property="isValid"    column="is_valid"    />
+    </resultMap>
+
+    <sql id="selectDataaccessInterfaceVo">
+        select interface_id, interface_describe, interface_address, rnturn_data_format, request_method, eff_start_date, eff_end_date, data_source_id, data_source_name, data_table_name, data_table_describe, state,is_valid from dfm_dataaccess_interface
+    </sql>
+
+    <select id="selectDataaccessInterfaceList" parameterType="DataaccessInterface" resultMap="DataaccessInterfaceResult">
+        <include refid="selectDataaccessInterfaceVo"/>
+        <where>  
+            <if test="interfaceDescribe != null  and interfaceDescribe != ''"> and interface_describe = #{interfaceDescribe}</if>
+            <if test="interfaceAddress != null  and interfaceAddress != ''"> and interface_address = #{interfaceAddress}</if>
+            <if test="rnturnDataFormat != null  and rnturnDataFormat != ''"> and rnturn_data_format = #{rnturnDataFormat}</if>
+            <if test="requestMethod != null  and requestMethod != ''"> and request_method = #{requestMethod}</if>
+            <if test="effStartDate != null "> and eff_start_date = #{effStartDate}</if>
+            <if test="effEndDate != null "> and eff_end_date = #{effEndDate}</if>
+            <if test="dataSourceId != null  and dataSourceId != ''"> and data_source_id = #{dataSourceId}</if>
+            <if test="dataSourceName != null  and dataSourceName != ''"> and data_source_name like concat('%', #{dataSourceName}, '%')</if>
+            <if test="dataTableName != null  and dataTableName != ''"> and data_table_name like concat('%', #{dataTableName}, '%')</if>
+            <if test="dataTableDescribe != null  and dataTableDescribe != ''"> and data_table_describe = #{dataTableDescribe}</if>
+            <if test="state != null  and state != ''"> and state = #{state}</if>
+            <if test="isValid != null  and isValid != ''"> and isValid = #{isValid}</if>
+        </where>
+    </select>
+    
+    <select id="selectDataaccessInterfaceById" parameterType="Long" resultMap="DataaccessInterfaceResult">
+        <include refid="selectDataaccessInterfaceVo"/>
+        where interface_id = #{interfaceId}
+    </select>
+        
+    <insert id="insertDataaccessInterface" parameterType="DataaccessInterface" useGeneratedKeys="true" keyProperty="interfaceId">
+        insert into dfm_dataaccess_interface
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="interfaceDescribe != null">interface_describe,</if>
+            <if test="interfaceAddress != null">interface_address,</if>
+            <if test="rnturnDataFormat != null">rnturn_data_format,</if>
+            <if test="requestMethod != null">request_method,</if>
+            <if test="effStartDate != null">eff_start_date,</if>
+            <if test="effEndDate != null">eff_end_date,</if>
+            <if test="dataSourceId != null">data_source_id,</if>
+            <if test="dataSourceName != null">data_source_name,</if>
+            <if test="dataTableName != null">data_table_name,</if>
+            <if test="dataTableDescribe != null">data_table_describe,</if>
+            <if test="state != null">state,</if>
+            <if test="isValid != null">is_valid,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="interfaceDescribe != null">#{interfaceDescribe},</if>
+            <if test="interfaceAddress != null">#{interfaceAddress},</if>
+            <if test="rnturnDataFormat != null">#{rnturnDataFormat},</if>
+            <if test="requestMethod != null">#{requestMethod},</if>
+            <if test="effStartDate != null">#{effStartDate},</if>
+            <if test="effEndDate != null">#{effEndDate},</if>
+            <if test="dataSourceId != null">#{dataSourceId},</if>
+            <if test="dataSourceName != null">#{dataSourceName},</if>
+            <if test="dataTableName != null">#{dataTableName},</if>
+            <if test="dataTableDescribe != null">#{dataTableDescribe},</if>
+            <if test="state != null">#{state},</if>
+            <if test="isValid != null">#{isValid},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDataaccessInterface" parameterType="DataaccessInterface">
+        update dfm_dataaccess_interface
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="interfaceDescribe != null">interface_describe = #{interfaceDescribe},</if>
+            <if test="interfaceAddress != null">interface_address = #{interfaceAddress},</if>
+            <if test="rnturnDataFormat != null">rnturn_data_format = #{rnturnDataFormat},</if>
+            <if test="requestMethod != null">request_method = #{requestMethod},</if>
+            <if test="effStartDate != null">eff_start_date = #{effStartDate},</if>
+            <if test="effEndDate != null">eff_end_date = #{effEndDate},</if>
+            <if test="dataSourceId != null">data_source_id = #{dataSourceId},</if>
+            <if test="dataSourceName != null">data_source_name = #{dataSourceName},</if>
+            <if test="dataTableName != null">data_table_name = #{dataTableName},</if>
+            <if test="dataTableDescribe != null">data_table_describe = #{dataTableDescribe},</if>
+            <if test="state != null">state = #{state},</if>
+            <if test="isValid != null">is_valid = #{isValid},</if>
+        </trim>
+        where interface_id = #{interfaceId}
+    </update>
+
+    <delete id="deleteDataaccessInterfaceById" parameterType="Long">
+        delete from dfm_dataaccess_interface where interface_id = #{interfaceId}
+    </delete>
+
+    <delete id="deleteDataaccessInterfaceByIds" parameterType="String">
+        delete from dfm_dataaccess_interface where interface_id in 
+        <foreach item="interfaceId" collection="array" open="(" separator="," close=")">
+            #{interfaceId}
+        </foreach>
+    </delete>
+</mapper>

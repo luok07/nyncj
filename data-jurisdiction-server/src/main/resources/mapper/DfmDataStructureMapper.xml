@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DfmDataStructureMapper">
+    
+    <resultMap type="DfmDataStructure" id="DfmDataStructureResult">
+        <result property="id"    column="id"    />
+        <result property="field"    column="field"    />
+        <result property="fieldRemarks"    column="field_remarks"    />
+        <result property="isVisible"    column="is_visible"    />
+        <result property="dataFormat"    column="data_format"    />
+        <result property="isReplaceSensitive"    column="is_replace_sensitive"    />
+        <result property="replaceSensitiveRules"    column="replace_sensitive_rules"    />
+        <result property="replaceSensitiveId"    column="replace_sensitive_id"    />
+        <result property="customTransitionId"    column="custom_transition_id"    />
+        <result property="customTransitionDescribe"    column="custom_transition_describe"    />
+        <result property="interfaceId"    column="interface_id"    />
+    </resultMap>
+
+    <sql id="selectDfmDataStructureVo">
+        select id, field, field_remarks, is_visible, data_format, is_replace_sensitive, replace_sensitive_rules, replace_sensitive_id, custom_transition_id, custom_transition_describe, interface_id from dfm_data_structure
+    </sql>
+
+    <select id="selectDfmDataStructureList" parameterType="DfmDataStructure" resultMap="DfmDataStructureResult">
+        <include refid="selectDfmDataStructureVo"/>
+        <where>
+            <if test="field != null  and field != ''">and ield=#{field}</if>
+            <if test="fieldRemarks != null  and fieldRemarks != ''">and field_remarks=#{fieldRemarks}</if>
+            <if test="isVisible != null  and isVisible != ''">and is_visible=#{isVisible}</if>
+            <if test="dataFormat != null  and dataFormat != ''">and data_format=#{dataFormat}</if>
+            <if test="isReplaceSensitive != null  and isReplaceSensitive != ''">and is_replace_sensitive=#{isReplaceSensitive}</if>
+            <if test="replaceSensitiveRules != null  and replaceSensitiveRules != ''">and replace_sensitive_rules=#{replaceSensitiveRules}</if>
+            <if test="replaceSensitiveId != null ">and replace_sensitive_id=#{replaceSensitiveId}</if>
+            <if test="customTransitionId != null ">and custom_transition_id=#{customTransitionId}</if>
+            <if test="customTransitionDescribe != null  and customTransitionDescribe != ''">and custom_transition_describe=#{customTransitionDescribe}</if>
+            <if test="interfaceId != null ">and interface_id=#{interfaceId}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmDataStructureById" parameterType="Long" resultMap="DfmDataStructureResult">
+        <include refid="selectDfmDataStructureVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmDataStructure" parameterType="DfmDataStructure" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_data_structure
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="field != null  and field != ''">field,</if>
+            <if test="fieldRemarks != null  and fieldRemarks != ''">field_remarks,</if>
+            <if test="isVisible != null  and isVisible != ''">is_visible,</if>
+            <if test="dataFormat != null  and dataFormat != ''">data_format,</if>
+            <if test="isReplaceSensitive != null  and isReplaceSensitive != ''">is_replace_sensitive,</if>
+            <if test="replaceSensitiveRules != null  and replaceSensitiveRules != ''">replace_sensitive_rules,</if>
+            <if test="replaceSensitiveId != null ">replace_sensitive_id,</if>
+            <if test="customTransitionId != null ">custom_transition_id,</if>
+            <if test="customTransitionDescribe != null  and customTransitionDescribe != ''">custom_transition_describe,</if>
+            <if test="interfaceId != null ">interface_id,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="field != null  and field != ''">#{field},</if>
+            <if test="fieldRemarks != null  and fieldRemarks != ''">#{fieldRemarks},</if>
+            <if test="isVisible != null  and isVisible != ''">#{isVisible},</if>
+            <if test="dataFormat != null  and dataFormat != ''">#{dataFormat},</if>
+            <if test="isReplaceSensitive != null  and isReplaceSensitive != ''">#{isReplaceSensitive},</if>
+            <if test="replaceSensitiveRules != null  and replaceSensitiveRules != ''">#{replaceSensitiveRules},</if>
+            <if test="replaceSensitiveId != null ">#{replaceSensitiveId},</if>
+            <if test="customTransitionId != null ">#{customTransitionId},</if>
+            <if test="customTransitionDescribe != null  and customTransitionDescribe != ''">#{customTransitionDescribe},</if>
+            <if test="interfaceId != null ">#{interfaceId},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmDataStructure" parameterType="DfmDataStructure">
+        update dfm_data_structure
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="field != null  and field != ''">field = #{field},</if>
+            <if test="fieldRemarks != null  and fieldRemarks != ''">field_remarks = #{fieldRemarks},</if>
+            <if test="isVisible != null  and isVisible != ''">is_visible = #{isVisible},</if>
+            <if test="dataFormat != null  and dataFormat != ''">data_format = #{dataFormat},</if>
+            <if test="isReplaceSensitive != null  and isReplaceSensitive != ''">is_replace_sensitive = #{isReplaceSensitive},</if>
+            <if test="replaceSensitiveRules != null  and replaceSensitiveRules != ''">replace_sensitive_rules = #{replaceSensitiveRules},</if>
+            <if test="replaceSensitiveId != null ">replace_sensitive_id = #{replaceSensitiveId},</if>
+            <if test="customTransitionId != null ">custom_transition_id = #{customTransitionId},</if>
+            <if test="customTransitionDescribe != null  and customTransitionDescribe != ''">custom_transition_describe = #{customTransitionDescribe},</if>
+            <if test="interfaceId != null ">interface_id = #{interfaceId},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmDataStructureById" parameterType="Long">
+        delete from dfm_data_structure where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmDataStructureByIds" parameterType="String">
+        delete from dfm_data_structure where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="getAllStructureIdByInterfaceId" resultType="Long">
+        select id from dfm_data_structure where interface_id = #{interfaceId};
+    </select>
+
+
+    <delete id="delStructureIdByInterfaceId" parameterType="Long">
+        delete from dfm_data_structure  where interface_id = #{interfaceId};
+    </delete>
+
+</mapper>

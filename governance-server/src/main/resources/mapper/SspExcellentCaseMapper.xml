@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.governanceserver.mapper.SspExcellentCaseMapper">
+
+    <select id="getMaxOrderNum" resultType="java.lang.Integer">
+        SELECT MAX(order_num) FROM ssp_excellent_case WHERE state='1'
+    </select>
+
+    <select id="getUpOne" resultType="com.zdww.agro.governanceserver.entity.SspExcellentCase">
+        select t.* from (select * from ssp_excellent_case
+        <where>
+            publish_state='1' and state='1' and order_num>#{orderNum}
+            <if test='checkState!=null and checkState!=""'>
+                and check_State = #{checkState}
+            </if>
+            <if test='checkState==null or checkState==""'>
+                and check_State != '-1'
+            </if>
+            <if test='title!=null and title!=""'>
+                and title like concat('%',#{title},'%')
+            </if>
+            <if test='problemType!=null and problemType!=""'>
+                and problem_Type = #{problemType}
+            </if>
+        </where>
+        order by order_num ASC) t limit 1
+    </select>
+
+    <select id="getDownOne" resultType="com.zdww.agro.governanceserver.entity.SspExcellentCase">
+        select t.* from (select * from ssp_excellent_case
+        <where>
+            publish_state='1' and state='1' and order_num &lt; #{orderNum}
+            <if test='checkState!=null and checkState!=""'>
+                and check_State = #{checkState}
+            </if>
+            <if test='checkState==null or checkState==""'>
+                and check_State != '-1'
+            </if>
+            <if test='title!=null and title!=""'>
+                and title like concat('%',#{title},'%')
+            </if>
+            <if test='problemType!=null and problemType!=""'>
+                and problem_Type = #{problemType}
+            </if>
+        </where>
+        order by order_num DESC) t limit 1
+    </select>
+</mapper>

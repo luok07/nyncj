@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.DashboardReleaseMapper">
+    <select id="findList" resultType="com.zdww.agro.bi.core.entity.DashboardRelease">
+        SELECT
+        `id`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `dashboard_id`,
+        `project_id`,
+        `industry_id`,
+        `is_template`,
+        `is_public`,
+        `name`,
+        `mini_image`,
+        `setting`,
+        `is_publish`,
+        `public_key`,
+        `public_url`,
+        `start_time`,
+        `end_time`,
+        `version`,
+        `comment`
+        FROM
+        `dashboard_release`
+        where `deleted_flag` = #{delFlg}
+        <if test="projectId != null">
+            and `project_id` = #{projectId}
+        </if>
+        <if test="dashboardId != null">
+            and `dashboard_id`=#{dashboardId}
+        </if>
+        <if test="version != null">
+            and `version`=#{version}
+        </if>
+        ORDER BY `version` DESC
+    </select>
+    <select id="findByKey" resultType="com.zdww.agro.bi.core.entity.DashboardRelease">
+        SELECT `id`,
+               `create_user_id`,
+               `update_user_id`,
+               `create_time`,
+               `update_time`,
+               `deleted_flag`,
+               `dashboard_id`,
+               `project_id`,
+               `industry_id`,
+               `is_template`,
+               `is_public`,
+               `name`,
+               `mini_image`,
+               `setting`,
+               `is_publish`,
+               `public_key`,
+               `public_url`,
+               `start_time`,
+               `end_time`,
+               `version`,
+               `comment`
+        FROM `dashboard_release`
+        where `deleted_flag` = #{delFlg}
+          AND `public_key` = #{key}
+    </select>
+</mapper>

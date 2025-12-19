@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.zdww.agro.governanceserver.mapper.SspHandleRecordMapper">
+
+    <resultMap type="com.zdww.agro.governanceserver.entity.SspHandleRecord" id="BaseResultMap">
+                                    <id column="id" property="id"/>
+                                                <result property="problemId" column="problem_id"/>
+                                                <result property="rectityId" column="rectity_id"/>
+                                                <result property="handleType" column="handle_type"/>
+                                                <result property="createBy" column="create_by"/>
+                                                <result property="createTime" column="create_time"/>
+                                                <result property="status" column="status"/>
+                        </resultMap>
+
+</mapper>

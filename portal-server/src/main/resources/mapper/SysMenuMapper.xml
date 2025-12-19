@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.portal.mapper.SysMenuMapper">
+    <resultMap id="menuMap" type="com.zdww.agro.portal.model.SysMenu">
+        <id column="MENU_ID" property="menuId" />
+        <result column="PARENT_MENU_ID" property="parentMenuId" />
+        <result column="MENU_NAME" property="menuName" />
+        <result column="MENU_URL" property="menuUrl" />
+        <result column="MENU_IMG" property="menuImg" />
+        <result column="MENU_STATE" property="menuState" />
+        <result column="IS_TREENODE" property="isTreenode" />
+        <result column="MENU_SEQ" property="menuSeq" />
+        <result column="MENU_TYPE" property="menuType" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="UPDATE_TIME" property="updateTime" />
+        <result column="MENU_STATE_PORTAL" property="menuStatePortal" />
+    </resultMap>
+
+    <!-- 修改菜单在门户的显示状态 -->
+    <update id="editMenuPortalState" parameterType="String">
+        UPDATE sys_menu SET MENU_STATE_PORTAL = #{statePortal}
+        <if test="menuId != null and menuId.length() > 0">
+            where MENU_ID = #{menuId}
+        </if>
+    </update>
+
+    <insert id="customMenu" parameterType="String">
+        INSERT INTO portal_menu (menu_id,user_acct_id,app_code)
+        VALUES (#{menuId},#{userAcctId},#{appCode})
+    </insert>
+
+    <delete id="deleteByUserIdAndAppCode">
+        DELETE
+        FROM
+            portal_menu
+        WHERE
+            user_acct_id = #{userAcctId}
+        AND app_code = #{appCode}
+    </delete>
+
+    <insert id="customMenuNew">
+        INSERT INTO portal_menu (menu_id,user_acct_id,app_code)
+        VALUES
+        <foreach collection="menuIds" item="item" separator=",">
+            (#{item},#{userAcctId},#{appCode})
+        </foreach>
+    </insert>
+    <delete id="delCustomMenu">
+        DELETE
+        FROM
+            portal_menu
+        WHERE
+            menu_id = #{menuId}
+        AND user_acct_id = #{userAcctId}
+    </delete>
+
+    <select id="getCustomNum" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            portal_menu
+        WHERE
+            app_code = #{appCode}
+        AND user_acct_id = #{userAcctId}
+    </select>
+    <select id="getCustomMenu" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            portal_menu
+        WHERE
+            user_acct_id = #{userAcctId}
+        AND app_code = #{appCode}
+    </select>
+
+    <select id="getHomeCustomMenu" resultType="java.util.Map">
+        SELECT
+            m.*
+        FROM
+            portal_menu p
+        LEFT JOIN sys_menu m ON p.menu_id = m.MENU_ID
+        WHERE
+            p.app_code = #{appCode}
+        AND p.user_acct_id = #{userAcctId}
+    </select>
+    <!--第三方接口-->
+    <!--通过appCode获取菜单列表-->
+    <select id="getMenuSyncList" parameterType="String" resultType="java.util.Map">
+        SELECT
+           m.*
+        FROM
+           sys_menu m
+        LEFT JOIN sys_role_plat_rel pr ON m.MENU_ID = pr.MENU_ID
+        LEFT JOIN sys_role_acct_rel r ON pr.ROLE_ID = r.ROLE_ID
+        WHERE
+           m.MENU_STATE = '1'
+
+        <if test="userAcctId != null and userAcctId.length() > 0">
+            AND r.USER_ACCT_ID = #{userAcctId}
+        </if>
+        <if test="appCode != null and appCode.length() > 0">
+            AND m.APP_CODE = #{appCode}
+        </if>
+        <if test="statePortal != null and statePortal.length() > 0">
+            AND m.MENU_STATE_PORTAL = #{statePortal}
+        </if>
+        ORDER BY m.MENU_SEQ
+    </select>
+
+    <select id="getSyncUserMenus" resultType="java.util.Map">
+        SELECT
+            m.*
+        FROM
+            sys_menu m
+        LEFT JOIN sys_role_plat_rel pr ON m.MENU_ID = pr.MENU_ID
+        LEFT JOIN sys_role_acct_rel r ON pr.ROLE_ID = r.ROLE_ID
+        LEFT JOIN sync_acct_rel sr on r.USER_ACCT_ID=sr.SYNC_USER_ACCT_ID
+        LEFT JOIN sys_account_middle sm on sr.SYNC_USER_ACCT_ID=sm.SYNC_USER_ACCT_ID
+        WHERE
+           m.MENU_STATE = '1'
+        <if test="userAcctId != null and userAcctId.length() > 0">
+            AND sr.USER_ACCT_ID = #{userAcctId}
+        </if>
+        <if test="appCode != null and appCode.length() > 0">
+            AND sm.APP_CODE = #{appCode}
+        </if>
+        ORDER BY m.MENU_SEQ
+    </select>
+
+</mapper>

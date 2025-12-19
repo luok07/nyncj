@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.ProjectMapper">
+    <resultMap id="BaseResultMapVO" type="com.zdww.agro.bi.core.vo.ProjectVO">
+        <id column="id" jdbcType="BIGINT" property="id"/>
+        <result column="workspace_id" jdbcType="BIGINT" property="workspaceId"/>
+        <result column="num" jdbcType="INTEGER" property="num"/>
+        <result column="space" jdbcType="INTEGER" property="space"/>
+        <result column="status" jdbcType="INTEGER" property="status"/>
+        <result column="name" jdbcType="VARCHAR" property="name"/>
+        <result column="icon" jdbcType="VARCHAR" property="icon"/>
+        <result column="member_type" jdbcType="VARCHAR" property="memberType"/>
+        <result column="description" jdbcType="VARCHAR" property="description"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+        <result column="update_user_id" jdbcType="VARCHAR" property="updateUserId"/>
+        <result column="create_user_id" jdbcType="VARCHAR" property="createUserId"/>
+        <result column="deleted_flag" jdbcType="BOOLEAN" property="deletedFlag"/>
+    </resultMap>
+
+    <select id="list" resultMap="BaseResultMapVO">
+        SELECT res.*,(
+        SELECT COUNT(*) FROM dashboard
+        WHERE project_id = res.id AND deleted_flag = FALSE AND is_template = FALSE
+        ) num
+        FROM (
+        SELECT p.*,'owner' member_type FROM project_info p WHERE 1=1
+        <if test="userId!=null">
+            AND p.`create_user_id`=#{userId}
+        </if>
+        UNION ALL
+        SELECT p.* ,m.`type` member_type
+        FROM project_info p INNER JOIN members m
+        ON p.id=m.`project_id` AND p.`deleted_flag` =FALSE
+        WHERE 1=1
+        <if test="userId!=null">
+            AND m.`user_id`=#{userId}
+        </if>
+        ) res
+        WHERE 1=1 AND res.deleted_flag = FALSE
+        <if test="name!=null and name!=''">
+            AND res.name LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="status!=null">
+            AND res.status = #{status}
+        </if>
+        <if test="startTime!=null">
+            AND res.create_time >= #{startTime}
+        </if>
+        <if test="endTime!=null">
+            AND res.create_time &lt; #{endTime}
+        </if>
+        ORDER BY res.update_time DESC
+    </select>
+    <select id="page" resultType="com.zdww.agro.bi.core.entity.ProjectInfo">
+        SELECT
+        `id`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `name`,
+        `description`,
+        `status`,
+        `space`,
+        `workspace_id`,
+        `icon`
+        FROM
+        `project_info`
+        WHERE 1=1 AND `deleted_flag` = FALSE
+        <if test="name!=null and name!=''">
+             `name` LIKE CONCAT('%',#{name},'%')
+        </if>
+        <if test="status!=null">
+            AND `status` = #{status}
+        </if>
+        <if test="startTime!=null">
+            AND `create_time` >= #{startTime}
+        </if>
+        <if test="endTime!=null">
+            AND `create_time` &lt; #{endTime}
+        </if>
+        ORDER BY `update_time` DESC
+    </select>
+    <select id="getOne" resultType="com.zdww.agro.bi.core.entity.ProjectInfo">
+        SELECT
+        `id`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `name`,
+        `description`,
+        `status`,
+        `space`,
+        `workspace_id`,
+        `icon`
+        FROM
+        `project_info`
+        WHERE 1=1 AND `deleted_flag` = FALSE
+        <if test="name!=null and name!=''">
+            AND `name` = #{name}
+        </if>
+        <if test="userId!=null">
+            AND `create_user_id` = #{userId}
+        </if>
+       limit 0,1
+    </select>
+    <select id="selectProjectByDataSet" resultType="com.zdww.agro.bi.core.entity.ProjectInfo">
+        SELECT p.*
+        FROM project_info p inner join data_set_info s
+        on p.id = s.project_id
+        WHERE 1=1
+        and p.deleted_flag = false
+        <if test="name != null and name != ''">
+            and (
+            p.name like concat('%',concat(#{name},'%'))
+            or s.name like concat('%',concat(#{name},'%'))
+            )
+        </if>
+        <if test="isFull == false and userId != null">
+            and (p.create_user_id = #{userId}
+            or s. create_user_id = #{userId}
+            )
+        </if>
+        <if test="isFull == true and userId != null">
+            and p.id IN (
+            SELECT project_id FROM members WHERE user_id = #{userId}
+            union all
+            SELECT id from project_info where create_user_id = #{userId}
+            )
+        </if>
+        group by p.id
+    </select>
+
+</mapper>

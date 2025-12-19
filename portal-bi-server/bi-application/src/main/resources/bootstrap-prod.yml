@@ -1,0 +1,20 @@
+server:
+  port: 8898
+spring:
+  application:
+    name: bi-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+#        group: PRODUCT_GROUP
+#        namespace: 216ba1e6-07ae-4fb3-adb3-0dd9f6da8bc1
+      config:
+        server-addr: 192.168.10.50:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+#        namespace: 6ef58dc1-68f1-435d-83f5-e1de272d3b36
+

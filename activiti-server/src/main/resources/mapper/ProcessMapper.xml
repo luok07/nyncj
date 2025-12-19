@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.mapper.ProcessMapper">
+
+    <insert id="saveStartInfo" >
+       INSERT INTO ACT_EX_START_INFO
+        (PROCESS_INSTANCE_ID,USER_ID,START_TIME,DEPLOYMENT_ID)
+       VALUES (#{processInstanceId},#{userId},now(),#{deploymentId})
+    </insert>
+
+    <select id="firstForm" resultType="string">
+        SELECT JSON_FORM FROM ACT_EX_DYNAMIC_FORM df
+        JOIN  ACT_EX_FIRST_FORM ff ON df.ID=ff.FORM_ID
+        JOIN ACT_EX_MODEL_DEPLOY d ON ff.MODEL_ID = d.MODEL_ID
+        WHERE
+        d.DEPLOYMENT_ID = #{deploymentId}
+    </select>
+
+    <select id="firstFormId" resultType="string">
+        SELECT ff.FORM_ID FROM ACT_EX_FIRST_FORM ff
+        JOIN  ACT_EX_MODEL_DEPLOY d ON ff.MODEL_ID = d.MODEL_ID
+        WHERE
+        d.DEPLOYMENT_ID = #{deploymentId}
+    </select>
+
+    <insert id="saveParam" >
+        INSERT INTO ACT_EX_PARAM
+            (INSTANCE_ID,JSON_PARAM)
+        values
+            (#{insetanceId},#{jsonParam})
+        ON DUPLICATE KEY UPDATE JSON_PARAM = VALUES ( JSON_PARAM )
+    </insert>
+
+    <select id="getParam" resultType="string">
+        SELECT JSON_PARAM FROM ACT_EX_PARAM WHERE INSTANCE_ID = #{insetanceId}
+    </select>
+</mapper>

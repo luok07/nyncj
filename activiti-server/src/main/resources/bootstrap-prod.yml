@@ -1,0 +1,23 @@
+server:
+  port: 8502
+spring:
+  application:
+    name: activiti-server-dev
+  mvc:
+    date-format: 'yyyy-MM-dd HH:mm:ss'
+  profiles:
+    # 环境配置
+    active: prod
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 192.168.10.50:8848
+      #        server-addr: 10.18.100.196:8848
+      #        group: PRODUCT_GROUP
+      #        namespace: 216ba1e6-07ae-4fb3-adb3-0dd9f6da8bc1
+      config:
+        server-addr: 192.168.10.50:8848
+        #        server-addr: 10.18.100.196:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP

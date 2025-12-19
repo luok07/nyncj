@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.mapper.ExampleMapper">
+    <select id="getLaunch" resultType="com.zdww.agro.manager.dto.ProcessListDTO">
+        SELECT
+            i.PROCESS_INSTANCE_ID,
+            i.USER_ID CREATE_USER_ID,
+            ac.USER_NAME CREATE_USER_NAME,
+            i.START_TIME,
+            i.DEPLOYMENT_ID,
+            d.NAME_ NAME,
+            t.NAME_ CURRENT_STEP,
+            t.ASSIGNEE_ CURRENT_USER_ID,
+            t.ASSIGNEE_ CURRENT_USER_NAME,
+            p.DELETE_REASON_ RESON,
+            <if test="param==true">
+                pr.JSON_PARAM,
+            </if>
+            ( CASE WHEN p.DELETE_REASON_ IS NOT NULL THEN '已终止' ELSE CASE WHEN t.ASSIGNEE_ IS NULL THEN '已完成' ELSE '流转中' END END ) CURRENT_STATU
+        FROM
+            ACT_EX_START_INFO i
+            LEFT JOIN ACT_RU_TASK t ON i.PROCESS_INSTANCE_ID = t.PROC_INST_ID_
+            LEFT JOIN ACT_RE_DEPLOYMENT d ON d.ID_ = i.DEPLOYMENT_ID
+            LEFT JOIN ACT_HI_PROCINST p ON i.PROCESS_INSTANCE_ID = p.ID_
+            LEFT JOIN sys_account ac ON ac.USER_ACCT_ID = i.USER_ID
+        <if test="param==true">
+            LEFT JOIN ACT_EX_PARAM pr ON i.PROCESS_INSTANCE_ID=pr.INSTANCE_ID
+        </if>
+        WHERE
+        i.USER_ID = #{userId}
+        <if test="type == '已完成'">
+            AND p.DELETE_REASON_ is NULL 	AND t.ASSIGNEE_ IS  NULL
+        </if>
+        <if test="type == '流转中'">
+            AND t.ASSIGNEE_ IS NOT NULL
+        </if>
+        <if test="type == '已终止'">
+            AND p.DELETE_REASON_ is NOT NULL
+        </if>
+        <if test="query!='%null%' and query!='%%'">
+            AND d.NAME_ LIKE #{query}
+        </if>
+        <if test="startTime!=null">
+            AND i.START_TIME <![CDATA[ > ]]>   #{startTime}
+        </if>
+        <if test="endTime!=null">
+            AND i.START_TIME  <![CDATA[ < ]]>   #{endTime}
+        </if>
+        ORDER BY i.START_TIME DESC
+    </select>
+
+    <select id="getPending" resultType="com.zdww.agro.manager.dto.ProcessListDTO">
+        SELECT
+            i.PROCESS_INSTANCE_ID,
+            i.USER_ID CREATE_USER_ID,
+            ac.USER_NAME CREATE_USER_NAME,
+            i.START_TIME,
+            i.DEPLOYMENT_ID,
+            d.NAME_ NAME,
+            t.NAME_ CURRENT_STEP,
+            <if test="param==true">
+                pr.JSON_PARAM,
+            </if>
+            t.ID_ TASK_ID
+        FROM
+            ACT_RU_TASK t
+            JOIN ACT_EX_START_INFO i ON t.PROC_INST_ID_ = i.PROCESS_INSTANCE_ID
+            JOIN ACT_RE_DEPLOYMENT d ON d.ID_ = i.DEPLOYMENT_ID
+            LEFT JOIN sys_account ac ON ac.USER_ACCT_ID = i.USER_ID
+            <if test="param==true">
+                LEFT JOIN ACT_EX_PARAM pr ON i.PROCESS_INSTANCE_ID=pr.INSTANCE_ID
+            </if>
+        WHERE
+            t.ASSIGNEE_ = #{userId}
+        <if test="sourceName!='%null%' and sourceName!='%%'">
+            AND i.USER_ID LIKE #{sourceName}
+        </if>
+        <if test="processName!='%null%' and processName!='%%'">
+            AND d.NAME_ LIKE #{processName}
+        </if>
+        <if test="startTime!=null">
+            AND i.START_TIME <![CDATA[ > ]]>   #{startTime}
+        </if>
+        <if test="endTime!=null">
+            AND i.START_TIME  <![CDATA[ < ]]>   #{endTime}
+        </if>
+        ORDER BY i.START_TIME DESC
+    </select>
+
+    <select id="getCompleted" resultType="com.zdww.agro.manager.dto.ProcessListDTO">
+            SELECT
+                st.PROCESS_INSTANCE_ID,
+                st.USER_ID CREATE_USER_ID,
+                ac.USER_NAME CREATE_USER_NAME,
+                st.START_TIME,
+                st.DEPLOYMENT_ID,
+                d.NAME_ NAME,
+                t.NAME_ CURRENT_STEP,
+                t.ASSIGNEE_ CURRENT_USER_ID,
+                t.ASSIGNEE_ CURRENT_USER_NAME,
+                t.ID_ TASK_ID,
+                p.DELETE_REASON_ RESON,
+                <if test="param==true">
+                    pr.JSON_PARAM,
+                </if>
+                ( CASE WHEN p.DELETE_REASON_ IS NOT NULL THEN '已终止' ELSE CASE WHEN t.ASSIGNEE_ IS NULL THEN '已完成' ELSE '流转中' END END ) CURRENT_STATU
+            FROM
+                ACT_HI_IDENTITYLINK i
+                JOIN ACT_EX_START_INFO st ON st.PROCESS_INSTANCE_ID = i.PROC_INST_ID_
+                JOIN ACT_RE_DEPLOYMENT d ON d.ID_ = st.DEPLOYMENT_ID
+                LEFT JOIN ACT_RU_TASK t ON t.PROC_INST_ID_ = i.PROC_INST_ID_
+                LEFT JOIN ACT_HI_PROCINST p ON p.PROC_INST_ID_ = i.PROC_INST_ID_
+                LEFT JOIN sys_account ac ON ac.USER_ACCT_ID = i.USER_ID_
+                <if test="param==true">
+                    LEFT JOIN ACT_EX_PARAM pr ON i.PROC_INST_ID_=pr.INSTANCE_ID
+                </if>
+            WHERE
+                i.USER_ID_ = #{userId}
+            <if test="type == '已完成'">
+                AND p.DELETE_REASON_ is NULL 	AND t.ASSIGNEE_ IS  NULL
+            </if>
+            <if test="type == '流转中'">
+                AND t.ASSIGNEE_ IS NOT NULL
+            </if>
+            <if test="type == '已终止'">
+                AND p.DELETE_REASON_ is NOT NULL
+            </if>
+            <if test="sourceName!='%null%' and sourceName!='%%'">
+                AND st.USER_ID LIKE #{sourceName}
+            </if>
+            <if test="processName!='%null%' and processName!='%%'">
+                AND d.NAME_ LIKE #{processName}
+            </if>
+            <if test="startTime!=null">
+                AND st.START_TIME <![CDATA[ >= ]]>   #{startTime}
+            </if>
+            <if test="endTime!=null">
+                AND st.START_TIME  <![CDATA[ < ]]>   #{endTime}
+            </if>
+            ORDER BY st.START_TIME DESC
+    </select>
+</mapper>

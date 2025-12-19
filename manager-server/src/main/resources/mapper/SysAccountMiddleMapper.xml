@@ -1,0 +1,429 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysAccountMiddleDao">
+    <resultMap id="accountMiddleMap" type="com.zdww.agro.manager.model.SysAccountMiddle">
+        <id column="SYNC_USER_ACCT_ID" property="syncUserAcctId" />
+        <result column="SYNC_LOGIN_ACCOUNT" property="syncLoginAccount" />
+        <result column="SYNC_LOGIN_PASSWORD" property="syncLoginPassword" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="SYNC_USER_NAME" property="syncUserName" />
+        <result column="SYNC_USER_SEX" property="syncUserSex" />
+        <result column="SYNC_USER_BIRTHDAY" property="syncUserBirthday" />
+        <result column="SYNC_USER_TELE" property="syncUserTele" />
+        <result column="SYNC_USER_EMAIL" property="syncUserEmail" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="SYNC_USER_POSITION" property="syncUserPosition" />
+        <result column="IS_COVERT" property="isCovert" />
+        <collection property="applicationEntities" ofType="com.zdww.agro.manager.model.ApplicationEntity">
+            <id column="id" property="id" />
+            <result column="name" property="appName" />
+            <result column="app_code" property="appCode" />
+        </collection>
+        <collection property="sysRoles" ofType="com.zdww.agro.manager.model.SysRole">
+            <id column="ROLE_ID" property="roleId"/>
+            <result column="ROLE_NAME" property="roleName"/>
+            <result column="ROLE_DESC" property="roleDescription"/>
+            <result column="ROLE_STATE" property="roleState"/>
+            <result column="ROLE_CODE" property="roleCode"/>
+        </collection>
+        <collection property="mechanismEntities" ofType="com.zdww.agro.manager.model.SysMechanismEntity">
+            <id column="MECHANISM_ID" property="mechanismId" />
+            <result column="MECHANISM_NAME" property="mechanismName" />
+            <result column="MECHANISM_CODE" property="mechanismCode" />
+            <result column="AREA_CODE" property="areaCode" />
+            <result column="PARENT_MECHANISM_CODE" property="parentMechanismCode" />
+            <result column="MECHANISM_STATE" property="mechanismState" />
+            <result column="MECHANISM_SEQ" property="mechanismSeq" />
+            <result column="OPE_ACCT_ID" property="opeAcctId" />
+        </collection>
+    </resultMap>
+    <resultMap id="applicationMap" type="com.zdww.agro.manager.model.ApplicationEntity">
+        <id column="id" property="id" />
+        <result column="name" property="appName" />
+        <result column="app_code" property="appCode" />
+    </resultMap>
+
+
+    <select id="getMiddleAccount" resultMap="accountMiddleMap">
+        SELECT
+        a.*,
+        d.*,
+        s.*,
+        ap.id,
+        ap.name,
+        ap.app_code AS appCode
+        FROM sys_account_middle a LEFT JOIN sys_account_mechanism_rel mr ON a.SYNC_USER_ACCT_ID = mr.USER_ACCT_ID
+        LEFT JOIN sys_mechanism d ON mr.MECHANISM_ID = d.MECHANISM_ID
+        LEFT JOIN sys_role_acct_rel r ON a.SYNC_USER_ACCT_ID= r.USER_ACCT_ID
+        LEFT JOIN sys_role s ON r.ROLE_ID=s.ROLE_ID
+        LEFT JOIN szsn_gateway.t_app ap ON a.APP_CODE = ap.app_code
+        WHERE a.SYNC_USER_ACCT_ID IN ( SELECT tt.SYNC_USER_ACCT_ID FROM (
+        SELECT t.SYNC_USER_ACCT_ID FROM sys_account_middle t
+        <where>
+            <if test="loginAccount != null and loginAccount.length() > 0">
+                AND t.SYNC_LOGIN_ACCOUNT LIKE concat(concat('%',#{loginAccount}),'%')
+            </if>
+            <if test="appCode != null and appCode.length() > 0">
+                AND t.APP_CODE = #{appCode}
+            </if>
+        </where>
+        ORDER BY t.SYNC_USER_ACCT_ID
+        <if test="pageSize != 0 and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+        ) tt)
+    </select>
+
+    <!--根据登录账号和appCode查询-->
+    <select id="getByAccountAndCode" resultType="java.util.HashMap">
+        SELECT *
+        FROM sys_account_middle t
+        <where>
+            <if test="loginAccount != null and loginAccount.length() > 0">
+              AND t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+            </if>
+            <if test="appCode != null and appCode.length() > 0">
+                AND APP_CODE = #{appCode}
+            </if>
+        </where>
+    </select>
+
+    <!--根据登录账号和appCode查询-->
+    <select id="findSyncByAppCode" resultType="java.util.HashMap">
+        SELECT *
+        FROM sys_account_middle t
+        <where>
+            t.APP_CODE = #{appCode}
+        </where>
+    </select>
+
+    <!--根据登录账号和appCode查询-->
+    <select id="findSyncById" resultType="java.util.HashMap">
+        SELECT *
+        FROM sys_account_middle t
+        <where>
+            t.sync_user_acct_id = #{syncAcctId}
+        </where>
+    </select>
+
+    <!--根据当前登录账号查询绑定的业务账号-->
+    <select id="findBindSyncAcct" resultType="java.util.HashMap">
+        SELECT t.*, d.name AS APP_NAME
+        FROM sys_account_middle t
+        left join sync_acct_rel r on r.SYNC_USER_ACCT_ID = t.SYNC_USER_ACCT_ID
+        LEFT JOIN szsn_gateway.t_app d ON t.app_code = d.app_code
+        <where>
+            r.USER_ACCT_ID = #{userAcctId}
+        </where>
+    </select>
+
+    <select id="getAccountMiddle" resultMap="accountMiddleMap">
+        SELECT *
+        FROM sys_account_middle t
+        <where>
+            t.SYNC_USER_ACCT_ID = #{userAcctId}
+        </where>
+    </select>
+
+    <select id="getAcctMiddle" resultType="java.util.HashMap">
+        SELECT a.*, d.name AS APP_NAME
+        FROM sys_account_middle a
+        LEFT JOIN szsn_gateway.t_app d ON a.app_code = d.app_code
+        <where>
+            a.SYNC_USER_ACCT_ID = #{userAcctId}
+        </where>
+    </select>
+
+    <select id="getMiddleApplication" resultType="java.util.Map">
+        SELECT t.* FROM(
+           SELECT
+              m.APP_CODE, a.name AS APP_NAME
+           FROM
+              sys_account_middle m
+           LEFT JOIN szsn_gateway.t_app a on m.APP_CODE = a.APP_CODE
+           GROUP BY m.APP_CODE, a.name
+        ) t WHERE t.APP_NAME is not null
+        AND t.APP_NAME != ''
+
+    </select>
+
+    <select id="getAppByUserAcctId" resultType="java.util.Map">
+        SELECT
+	      m.APP_CODE, '1' as SOURCE
+        FROM
+            sync_acct_rel r
+        LEFT JOIN sys_account_middle m ON r.SYNC_USER_ACCT_ID = m.SYNC_USER_ACCT_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+        GROUP BY
+            m.APP_CODE
+        UNION
+            SELECT
+                r.APP_CODE, '2' as SOURCE
+            FROM
+                sys_acct_application_rel r
+            WHERE
+                r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getAccountOfApplication" resultType="java.util.Map">
+        SELECT
+            t.`name` AS appName,
+            t.app_code AS appCode
+        FROM
+            (
+                SELECT
+                    m.APP_CODE
+                FROM
+                    sys_account_middle m
+                GROUP BY
+                    m.APP_CODE
+            ) a
+        LEFT JOIN szsn_gateway.t_app t ON a.APP_CODE = t.app_code
+        WHERE
+            t.app_code IS NOT NULL
+    </select>
+
+    <select id="getSyncAccountInfo" resultType="java.util.Map">
+        SELECT
+            t.APP_CODE AS appCode,
+            t.SYNC_USER_ACCT_ID AS userAcctId,
+            t.USER_ID AS userId,
+            t.SYNC_LOGIN_ACCOUNT AS loginAccount,
+            t.SYNC_USER_NAME AS userName,
+            t.SYNC_LOGIN_PASSWORD AS loginPassword,
+            t.CREATE_TIME AS createTime
+        FROM
+            sys_account_middle t
+        WHERE
+            t.APP_CODE = #{appCode}
+        AND t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+
+    <select id="getByUserIdAndAppCode" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            sys_account_middle m
+        WHERE
+            m.USER_ID = #{userId}
+        AND m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="getUserInfoOfBind" resultType="java.util.Map">
+        SELECT
+            m.SYNC_LOGIN_ACCOUNT AS loginAccount,
+            m.SYNC_LOGIN_PASSWORD AS password
+        FROM
+            sync_acct_rel r
+        LEFT JOIN sys_account_middle m ON r.SYNC_USER_ACCT_ID = m.SYNC_USER_ACCT_ID
+        WHERE
+            m.APP_CODE = #{appCode}
+        AND
+          r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <update id="updateSyncPersonal">
+        UPDATE sys_account_middle SET
+        SYNC_LOGIN_ACCOUNT = #{sysAccountMiddle.syncLoginAccount},
+        SYNC_USER_NAME = #{sysAccountMiddle.syncUserName},
+        SYNC_USER_SEX = #{sysAccountMiddle.syncUserSex},
+        SYNC_USER_POSITION = #{sysAccountMiddle.syncUserPosition},
+        SYNC_USER_TELE = #{sysAccountMiddle.syncUserTele},
+        SYNC_USER_EMAIL = #{sysAccountMiddle.syncUserEmail}
+        WHERE
+        SYNC_USER_ACCT_ID = #{sysAccountMiddle.syncUserAcctId}
+    </update>
+
+    <insert id="saveUserAreaRel">
+        INSERT INTO sys_account_area_rel (
+            USER_AREA_REL_ID,
+            USER_ACCT_ID,
+            AREA_ID
+        )
+        VALUES
+            (#{uuid},#{userAcctId},#{areaId})
+    </insert>
+
+    <delete id="deleteUserAreaRel">
+        delete  from sys_account_area_rel where USER_ACCT_ID = #{userAcctId}
+    </delete>
+
+    <select id="getMechanismByUserId" resultType="java.util.Map">
+        SELECT
+            m.*
+        FROM
+            sys_account_mechanism_rel mr
+        LEFT JOIN sys_mechanism m ON mr.MECHANISM_ID = m.MECHANISM_ID
+        WHERE
+            mr.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getAreaByUserId" resultType="java.util.Map">
+        SELECT
+            ai.*
+        FROM
+            sys_account_area_rel ar
+        LEFT JOIN sys_area_info ai ON ar.AREA_ID = ai.area_id
+        WHERE
+            ar.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getAppCodeByUserId" resultType="java.lang.String">
+        SELECT
+            APP_CODE
+        FROM
+            sys_acct_application_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getBindUser" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            sync_acct_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+        AND SYNC_USER_ACCT_ID = #{syncUserId}
+    </select>
+
+    <select id="getBindUserByAppCode" resultType="java.lang.Integer">
+        SELECT
+            count(r.SYNC_ACCT_REL_ID)
+        FROM
+            sync_acct_rel r
+        LEFT JOIN sys_account_middle a ON r.SYNC_USER_ACCT_ID = a.SYNC_USER_ACCT_ID
+        WHERE
+            a.APP_CODE = #{appCode}
+        AND r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getRoleIdByUserId" resultType="java.lang.String">
+        SELECT
+            ROLE_ID
+        FROM
+            sys_role_acct_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getMechanismIdByUserId" resultType="java.lang.String">
+        SELECT
+            MECHANISM_ID
+        FROM
+            sys_account_mechanism_rel
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </select>
+    <update id="updateIsCovert">
+        UPDATE sys_account_middle
+        SET IS_COVERT = '1'
+        WHERE
+            SYNC_USER_ACCT_ID = #{userAcctId}
+    </update>
+
+    <update id="resetPwd">
+        UPDATE sys_account
+        SET LOGIN_PASSWORD = #{pwd}
+        WHERE
+            USER_ACCT_ID = #{userAcctId}
+    </update>
+
+    <select id="getAreaCodeByUserId" resultType="java.lang.String">
+        SELECT
+            a.area_code AS areaCode
+        FROM
+            sys_account_area_rel r
+        LEFT JOIN sys_area_info a ON r.AREA_ID = a.area_id
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="getAppOfMechanism" resultType="java.lang.String">
+        SELECT
+            m.APP_CODE
+        FROM
+            sys_mechanism m
+        LEFT JOIN sys_account_mechanism_rel r ON m.MECHANISM_ID = r.MECHANISM_ID
+        WHERE
+            r.USER_ACCT_ID = #{userAcctId}
+    </select>
+
+    <select id="isUserExistInApp" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sys_account_middle t
+        WHERE
+            t.APP_CODE = #{appCode}
+        AND t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+
+    <select id="existInBind" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sync_acct_rel r
+        LEFT JOIN sys_account t ON r.USER_ACCT_ID = t.USER_ACCT_ID
+        LEFT JOIN sys_account_middle m ON r.SYNC_USER_ACCT_ID = m.SYNC_USER_ACCT_ID
+        WHERE
+            m.APP_CODE = #{appCode}
+        AND t.LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+    <select id="isOldUser" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sys_account t
+        WHERE
+            t.LOGIN_ACCOUNT = #{loginAccount}
+        AND t.CREATE_TIME LIKE concat(#{year},'%')
+    </select>
+
+    <select id="getUserByAppCode" resultType="java.util.Map">
+        SELECT
+            t.USER_ACCT_ID as userId,
+	        t.USER_NAME as userName
+        FROM
+            sys_account t
+        LEFT JOIN sys_account_mechanism_rel r ON t.USER_ACCT_ID = r.USER_ACCT_ID
+        LEFT JOIN sys_mechanism m ON r.MECHANISM_ID = m.MECHANISM_ID
+        WHERE
+            m.APP_CODE = #{appCode}
+    </select>
+
+    <select id="selectMiddleAccountByLoginAccount" resultType="java.util.Map">
+        SELECT
+            t.SYNC_USER_ACCT_ID AS 'userAcctId',
+            t.SYNC_LOGIN_ACCOUNT AS 'loginAccount',
+            t.SYNC_LOGIN_PASSWORD AS 'loginPassword',
+            t.SYNC_USER_NAME AS 'userName',
+            t.SYNC_USER_SEX AS 'userSex',
+            t.SYNC_USER_TELE AS 'userTel',
+            t.SYNC_USER_EMAIL AS 'userEmail',
+            t.SYNC_USER_POSITION AS 'userPosition',
+            ai.area_code AS 'areaCode',
+            ai.area_level as 'areaLevel',
+            ai.area_name AS 'areaName'
+        FROM
+            sys_account_middle t
+                LEFT JOIN sys_account_area_rel a ON t.SYNC_USER_ACCT_ID = a.USER_ACCT_ID
+                LEFT JOIN sys_area_info ai ON a.AREA_ID = ai.area_id
+        WHERE t.SYNC_LOGIN_ACCOUNT = #{loginAccount}
+        AND t.IS_SUZHOUDAO = #{isSuzhoudao}
+    </select>
+
+    <update id="updateAccount" parameterType="com.zdww.agro.manager.model.SysAccountMiddle">
+        update sys_account_middle set SYNC_USER_NAME = #{syncUserName},APP_CODE = #{appCode},
+        SYNC_USER_SEX = #{syncUserSex},SYNC_USER_TELE = #{syncUserTele},SYNC_USER_EMAIL = #{syncUserEmail},
+        SYNC_USER_POSITION = #{syncUserPosition}
+        where SYNC_USER_ACCT_ID = #{syncUserAcctId}
+    </update>
+
+    <select id="getMiddleAccountByLoginAccount" resultMap="accountMiddleMap">
+        select * from sys_account_middle where SYNC_LOGIN_ACCOUNT = #{loginAccount}
+    </select>
+
+
+</mapper>

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysParameterTypeaDao">
+    <resultMap id="sysParameterTypeMap" type="com.zdww.agro.manager.model.SysParameterType">
+        <id column="PARA_TYPE_ID" property="paraTypeId" />
+        <result column="PARA_TYPE_NAME" property="paraTypeName" />
+        <result column="PARA_TYPE_DESC" property="paraTypeDesc" />
+        <result column="PARA_TYPE_STATE" property="paraTypeState" />
+        <result column="UPDATE_TIME" property="updateTime"/>
+        <result column="name" property="appName"/>
+        <result column="APP_CODE" property="appCode"/>
+
+
+    </resultMap>
+
+    <select id="getAllParameterType" resultMap="sysParameterTypeMap">
+         SELECT t.*,a.name
+         FROM sys_parameter_type t
+         LEFT JOIN szsn_gateway.t_app a on t.APP_CODE = a.app_code
+        <where>
+                1 = 1
+            <if test="appCode != null and appCode.length() > 0">
+                AND t.app_code = #{appCode}
+            </if>
+            <if test="paraTypeName != null and paraTypeName.length() > 0">
+                AND t.PARA_TYPE_NAME like concat(concat('%',#{paraTypeName}),'%')
+            </if>
+        </where>
+        ORDER BY t.UPDATE_TIME desc
+        <if test="pageSize != 0 and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+    <!--获取单个参数类型信息 -->
+    <select id="getParameterTypeOne" resultMap="sysParameterTypeMap">
+        SELECT
+            *
+        FROM
+            sys_parameter_type
+        <where>
+            PARA_TYPE_ID = #{paraTypeId},
+            PARA_TYPE_NAME = #{paraTypeName}
+        </where>
+    </select>
+    <!-- 获取sysParameterType列表 -->
+    <select id="sysParameterTypesList" resultMap="sysParameterTypeMap">
+        select * from sys_parameter_type
+        <where>
+            <if test="paraTypeName != null and paraTypeName.length() > 0">
+                PARA_TYPE_NAME like concat(concat('%',#{paraTypeName}),'%')
+            </if>
+        </where>
+         order by PARA_TYPE_ID desc
+        <if test="pageSize != null and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+    <!-- 获取sysParameterType列表的总量 -->
+    <select id="sysParameterTypeSize" resultType="Integer">
+        select count(*) from sys_parameter_type
+        <where>
+            <if test="paraTypeName != null and paraTypeName.length() > 0">
+                PARA_TYPE_NAME = #{paraTypeName}
+            </if>
+        </where>
+    </select>
+    <!--通过paraTypeId查询菜单信息-->
+    <select id="findByParaTypeId" parameterType="String" resultMap="sysParameterTypeMap">
+        SELECT * FROM sys_parameter_type
+        <where>
+            <if test="paraTypeId != null">
+                PARA_TYPE_ID = #{paraTypeId}
+            </if>
+        </where>
+    </select>
+    <!-- 新建sysParameterType信息 -->
+    <insert id="insertSysParameterType" >
+        <selectKey keyProperty="paraTypeId" resultType="String" order="BEFORE">
+            select replace(uuid(),'-','') from dual;
+        </selectKey>
+        insert into sys_parameter_type (PARA_TYPE_ID,PARA_TYPE_NAME,PARA_TYPE_DESC,PARA_TYPE_STATE,UPDATE_TIME,APP_CODE)
+        values
+        (#{SysParameterTypeEntity.paraTypeId},#{SysParameterTypeEntity.paraTypeName},#{SysParameterTypeEntity.paraTypeDesc},#{SysParameterTypeEntity.paraTypeState},#{SysParameterTypeEntity.updateTime},#{SysParameterTypeEntity.appCode})
+    </insert>
+    <!-- 通过paraTypeId删除关系 -->
+    <delete id="deleteSysParameterTypes">
+        delete from sys_parameter_type
+        <where>
+            <if test="groupId !=null">
+                PARA_TYPE_ID in
+                <foreach collection="groupId" item="item" index="index"
+                         open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </delete>
+    <update id="updateSysParameterType">
+        update sys_parameter_type
+        set
+        PARA_TYPE_NAME = #{SysParameterTypeEntity.paraTypeName},
+        PARA_TYPE_DESC = #{SysParameterTypeEntity.paraTypeDesc},
+        UPDATE_TIME = #{SysParameterTypeEntity.updateTime},
+        APP_CODE = #{SysParameterTypeEntity.appCode}
+        <where>
+            PARA_TYPE_ID = #{SysParameterTypeEntity.paraTypeId}
+        </where>
+    </update>
+
+    <!--重复名称验证-->
+    <select id="checkParaTypeName" resultType="String">
+        select PARA_TYPE_ID from sys_parameter_type
+        <where>
+            PARA_TYPE_NAME = #{paraTypeName}
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND PARA_TYPE_ID != #{paraTypeId}
+            </if>
+        </where>
+    </select>
+
+    <!--获取全部参数-->
+    <select id="getSysParameters" resultType="java.util.Map">
+      select p.PARA_ID 'paraTypeId',p.PARA_NAME 'paraTypeName',p.PARA_CODE 'paraTypeDesc',IFNULL(NULL,'无') 'paraTypeState'  from sys_parameter p
+      <where>
+          <if test="paraName!=null and paraName.length()>0">
+              p.PARA_NAME like concat(concat('%',#{paraName}),'%')
+          </if>
+      </where>
+      UNION ALL
+      SELECT t.PARA_TYPE_ID 'paraTypeId',t.PARA_TYPE_NAME 'paraTypeName',t.PARA_TYPE_DESC 'paraTypeDesc',t.PARA_TYPE_STATE 'paraTypeState' from sys_parameter_type t
+        <where>
+            <if test="paraName!=null and paraName.length()>0">
+                t.PARA_TYPE_NAME like concat(concat('%',#{paraName}),'%')
+            </if>
+        </where>
+        <if test="pageSize!=null and page!=null">
+            LIMIT #{page},#{pageSize}
+        </if>
+    </select>
+
+
+    <!--第三方接口-->
+    <!--获取参数类型列表-->
+    <select id="getAllParameterSyncType" resultType="java.util.Map">
+        SELECT
+        PARA_TYPE_DESC AS paraTypeDesc,
+        APP_CODE AS appCode,
+        PARA_TYPE_NAME AS paraTypeName,
+        UPDATE_TIME AS updateTime,
+        PARA_TYPE_STATE AS paraTypeState,
+        PARA_TYPE_ID AS paraTypeId
+        FROM
+            sys_parameter_type
+        <where>
+            1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+            AND APP_CODE = #{appCode}
+        </if>
+        <if test="createDate != null and createDate.length() > 0">
+            AND UPDATE_TIME = #{createDate}
+        </if>
+        </where>
+    </select>
+
+    <!--获取单个参数类型列表-->
+    <select id="getOneParameterSyncType" resultType="java.util.Map">
+        SELECT
+        PARA_TYPE_DESC AS paraTypeDesc,
+        APP_CODE AS appCode,
+        PARA_TYPE_NAME AS paraTypeName,
+        UPDATE_TIME AS updateTime,
+        PARA_TYPE_STATE AS paraTypeState,
+        PARA_TYPE_ID AS paraTypeId
+        FROM
+        sys_parameter_type
+        <where>
+            1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+            AND APP_CODE = #{appCode}
+        </if>
+        <if test="paraTypeName != null and paraTypeName.length() > 0">
+            AND PARA_TYPE_NAME = #{paraTypeName}
+        </if>
+        </where>
+    </select>
+
+    <!--删除参数类型校验-->
+    <select id="findParameterByParaTypeId" resultType="Integer">
+        SELECT
+        COUNT(*)
+        FROM
+        sys_parameter
+        <where>
+        <if test="paraTypeId != null and paraTypeId.length() > 0">
+            PARA_TYPE_ID = #{paraTypeId}
+        </if>
+        </where>
+    </select>
+
+    <!--删除参数类型-->
+    <select id="deleteSyncSysParameterType">
+        DELETE
+        FROM
+        sys_parameter_type
+        <where>
+        <if test="paraTypeId != null and paraTypeId.length() > 0">
+            PARA_TYPE_ID = #{paraTypeId}
+        </if>
+        </where>
+    </select>
+</mapper>

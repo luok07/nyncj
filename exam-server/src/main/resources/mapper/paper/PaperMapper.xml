@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.modules.paper.mapper.PaperMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.modules.paper.entity.Paper">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="depart_id" property="departId" />
+        <result column="exam_id" property="examId" />
+        <result column="title" property="title" />
+        <result column="total_time" property="totalTime" />
+        <result column="user_time" property="userTime" />
+        <result column="total_score" property="totalScore" />
+        <result column="qualify_score" property="qualifyScore" />
+        <result column="obj_score" property="objScore" />
+        <result column="subj_score" property="subjScore" />
+        <result column="user_score" property="userScore" />
+        <result column="has_saq" property="hasSaq" />
+        <result column="state" property="state" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+        <result column="limit_time" property="limitTime" />
+        <result column="user_name" property="userName" />
+        <result column="user_mobile_phone" property="userMobilePhone" />
+        <result column="answer_type" property="answerType" />
+        <result column="show_answer" property="showAnswer" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`user_id`,`depart_id`,`exam_id`,`title`,`total_time`,`user_time`,`total_score`,`qualify_score`,`obj_score`,
+        `subj_score`,`user_score`,`has_saq`,`state`,`create_time`,`update_time`,`limit_time`,
+        `user_name`,`user_mobile_phone`,`answer_type`,`show_answer`
+    </sql>
+
+
+    <resultMap id="ListResultMap"
+               extends="BaseResultMap"
+               type="com.zdww.agro.exam.modules.paper.dto.response.PaperListRespDTO">
+        <result column="real_name" property="realName" />
+        <result column="user_name" property="userName" />
+        <result column="user_mobile_phone" property="userMobilePhone" />
+    </resultMap>
+
+    <select id="paging" resultMap="ListResultMap">
+        SELECT pp.* FROM el_paper pp
+
+        <where>
+            <if test="query!=null">
+                <if test="query.examId!=null and query.examId!=''">
+                    AND pp.exam_id=#{query.examId}
+                </if>
+
+                <if test="query.userId!=null and query.userId!=''">
+                    AND pp.user_id=#{query.userId}
+                </if>
+
+                <if test="query.departId!=null and query.departId!=''">
+                    AND pp.depart_id=#{query.departId}
+                </if>
+
+                <if test="query.state!=null">
+                    AND pp.state=#{query.state}
+                </if>
+            </if>
+        </where>
+
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="updateUserSwitchNum">
+        update el_paper set user_switch_num = user_switch_num+1 where id=#{paperId}
+    </update>
+
+    <select id="queryExamIdByPaperId" resultType="string">
+        SELECT exam_id AS examId
+        FROM el_paper
+        WHERE id = #{paperId}
+    </select>
+</mapper>

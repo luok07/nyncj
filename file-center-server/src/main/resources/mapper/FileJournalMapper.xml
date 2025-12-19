@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileJournalMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.entity.FileJournal" id="FileJournalResult">
+        <result property="id"    column="id"    />
+        <result property="appId"    column="app_id"    />
+        <result property="appName"    column="app_name"    />
+        <result property="udIdentification"    column="ud_identification"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="udDate"    column="ud_date"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="fileUnit"    column="file_unit"    />
+        <result property="groupId"    column="group_id"    />
+        <result property="fielPath"    column="fiel_path"    />
+    </resultMap>
+
+    <sql id="selectFileJournalVo">
+        select id, app_id, app_name, ud_identification, file_name, ud_date, file_size, file_unit, group_id, fiel_path from dfm_file_journal
+    </sql>
+
+    <select id="selectFileJournalList" parameterType="com.zdww.agro.fileCenter.entity.FileJournal" resultMap="FileJournalResult">
+        <include refid="selectFileJournalVo"/>
+        <where>
+            <if test="appId != null  and appId != ''"> and app_id = #{appId}</if>
+            <if test="appName != null  and appName != ''"> and app_name like concat('%', #{appName}, '%')</if>
+            <if test="udIdentification != null  and udIdentification != ''"> and ud_identification = #{udIdentification}</if>
+            <if test="fileName != null  and fileName != ''"> and file_name like concat('%', #{fileName}, '%')</if>
+            <if test="udDate != null "> and ud_date = #{udDate}</if>
+            <if test="fileSize != null "> and file_size = #{fileSize}</if>
+            <if test="fileUnit != null  and fileUnit != ''"> and file_unit = #{fileUnit}</if>
+            <if test="groupId != null "> and group_id = #{groupId}</if>
+            <if test="fielPath != null  and fielPath != ''"> and fiel_path = #{fielPath}</if>
+        </where>
+        order by ud_date desc
+    </select>
+
+    <select id="selectFileJournalById" parameterType="Long" resultMap="FileJournalResult">
+        <include refid="selectFileJournalVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertFileJournal" parameterType="com.zdww.agro.fileCenter.entity.FileJournal" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_file_journal
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="appId != null">app_id,</if>
+            <if test="appName != null">app_name,</if>
+            <if test="udIdentification != null">ud_identification,</if>
+            <if test="fileName != null">file_name,</if>
+            <if test="udDate != null">ud_date,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="fileUnit != null">file_unit,</if>
+            <if test="groupId != null">group_id,</if>
+            <if test="fielPath != null">fiel_path,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="appId != null">#{appId},</if>
+            <if test="appName != null">#{appName},</if>
+            <if test="udIdentification != null">#{udIdentification},</if>
+            <if test="fileName != null">#{fileName},</if>
+            <if test="udDate != null">#{udDate},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="fileUnit != null">#{fileUnit},</if>
+            <if test="groupId != null">#{groupId},</if>
+            <if test="fielPath != null">#{fielPath},</if>
+         </trim>
+    </insert>
+
+    <update id="updateFileJournal" parameterType="com.zdww.agro.fileCenter.entity.FileJournal">
+        update dfm_file_journal
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="appId != null">app_id = #{appId},</if>
+            <if test="appName != null">app_name = #{appName},</if>
+            <if test="udIdentification != null">ud_identification = #{udIdentification},</if>
+            <if test="fileName != null">file_name = #{fileName},</if>
+            <if test="udDate != null">ud_date = #{udDate},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileUnit != null">file_unit = #{fileUnit},</if>
+            <if test="groupId != null">group_id = #{groupId},</if>
+            <if test="fielPath != null">fiel_path = #{fielPath},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteFileJournalById" parameterType="Long">
+        delete from dfm_file_journal where id = #{id}
+    </delete>
+
+    <delete id="deleteFileJournalByIds" parameterType="String">
+        delete from dfm_file_journal where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+</mapper>

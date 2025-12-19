@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DfmReplaceSensitiveMapper">
+    
+    <resultMap type="DfmReplaceSensitive" id="DfmReplaceSensitiveResult">
+        <result property="id"    column="id"    />
+        <result property="describename"    column="describename"    />
+        <result property="startReplaceIndex"    column="start_replace_index"    />
+        <result property="endReplaceIndex"    column="end_replace_index"    />
+        <result property="replaceValue"    column="replace_value"    />
+        <result property="fid"    column="fid"    />
+    </resultMap>
+
+    <sql id="selectDfmReplaceSensitiveVo">
+        select id, describename, start_replace_index, end_replace_index, replace_value,fid from dfm_replace_sensitive
+    </sql>
+
+    <select id="selectDfmReplaceSensitiveList" parameterType="DfmReplaceSensitive" resultMap="DfmReplaceSensitiveResult">
+        <include refid="selectDfmReplaceSensitiveVo"/>
+        <where>
+            <if test="describename != null  and describename != ''">and describename=#{describename}</if>
+            <if test="startReplaceIndex != null ">and start_replace_index=#{startReplaceIndex}</if>
+            <if test="endReplaceIndex != null ">and end_replace_index=#{endReplaceIndex}</if>
+            <if test="replaceValue != null  and replaceValue != ''">and replace_value=#{replaceValue}</if>
+            <if test="fid != null  and fid != ''">and fid=#{fid}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmReplaceSensitiveById" parameterType="Long" resultMap="DfmReplaceSensitiveResult">
+        <include refid="selectDfmReplaceSensitiveVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmReplaceSensitive" parameterType="DfmReplaceSensitive" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_replace_sensitive
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="describename != null  and describename != ''">describename,</if>
+            <if test="startReplaceIndex != null ">start_replace_index,</if>
+            <if test="endReplaceIndex != null ">end_replace_index,</if>
+            <if test="replaceValue != null  and replaceValue != ''">replace_value,</if>
+            <if test="fid != null  and fid != ''">replace_value,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="describename != null  and describename != ''">#{describename},</if>
+            <if test="startReplaceIndex != null ">#{startReplaceIndex},</if>
+            <if test="endReplaceIndex != null ">#{endReplaceIndex},</if>
+            <if test="replaceValue != null  and replaceValue != ''">#{replaceValue},</if>
+            <if test="fid != null  and fid != ''">#{fid},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmReplaceSensitive" parameterType="DfmReplaceSensitive">
+        update dfm_replace_sensitive
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="describename != null  and describename != ''">describename = #{describename},</if>
+            <if test="startReplaceIndex != null ">start_replace_index = #{startReplaceIndex},</if>
+            <if test="endReplaceIndex != null ">end_replace_index = #{endReplaceIndex},</if>
+            <if test="replaceValue != null  and replaceValue != ''">replace_value = #{replaceValue},</if>
+            <if test="fid != null  and fid != ''">fid = #{fid},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmReplaceSensitiveById" parameterType="Long">
+        delete from dfm_replace_sensitive where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmReplaceSensitiveByIds" parameterType="String">
+        delete from dfm_replace_sensitive where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+</mapper>

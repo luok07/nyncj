@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.ProjectRoleRelMapper">
+
+
+    <select id="getAppByCode" resultType="java.util.Map">
+        SELECT
+            t.`name` AS appName
+        FROM
+            szsn_gateway.t_app t
+        WHERE
+            t.app_code = #{appCode}
+    </select>
+
+    <select id="getRoleById" resultType="java.util.Map">
+        SELECT
+            t.ROLE_NAME AS roleName
+        FROM
+            agro_bp_sz.sys_role t
+        WHERE
+            t.ROLE_ID = #{roleId}
+    </select>
+
+    <select id="getMonthClick" resultType="java.util.Map">
+        SELECT
+            t.`month` AS month,
+            t.click_num AS clickNum
+        FROM
+            month_click t
+        WHERE
+            t.app_code = #{appCode}
+    </select>
+
+    <select id="getCpuUseRate" resultType="java.util.Map">
+        SELECT
+            t.time as time,
+          t.use_rate useRate
+        FROM
+            cpu_use_rate t
+        WHERE
+            t.app_code = #{appCode}
+    </select>
+
+    <select id="getAppUseRank" resultType="java.util.Map">
+        SELECT
+            t.area_name AS areaName,
+            t.use_num AS useNum
+        FROM
+            app_use_rank t
+        WHERE
+            t.app_code = #{appCode}
+    </select>
+
+    <select id="getLabelData" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            label_data t
+
+    </select>
+
+</mapper>

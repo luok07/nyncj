@@ -1,0 +1,472 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysAreaManageDao">
+
+
+    <select id="countTotal" resultType="int">
+        select count(*) from sys_area_info_sz
+    </select>
+
+    <select id="getOneArea" resultType="java.util.Map">
+        select * from sys_area_info_sz where area_id=#{i}
+    </select>
+
+    <select id="getByCode" resultType="java.util.Map">
+        select * from sys_area_info_sz where code = #{code}
+    </select>
+    <insert id="insertData" parameterType="java.util.Map">
+        INSERT INTO
+        sys_area_info
+        ( area_id,init_area_id,area_code,area_name,parent_area_code,area_level,app_code,create_time)
+        VALUES
+         (#{map.area_id},#{map.init_area_id},#{map.area_code},#{map.area_name}, #{map.parent_area_code},
+          #{map.area_level},#{map.app_code},#{map.create_time})
+    </insert>
+    <!-- 获取行政区划树信息-->
+    <select id="getAreaTree" resultType="java.util.Map">
+
+        SELECT
+            a.area_id          AS areaId,
+            a.area_code        AS areaCode,
+            a.area_name        AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.full_area_name   AS fullAreaName,
+            a.state,
+            a.province_code    AS provinceCode,
+            a.province_name    AS provinceName,
+            a.city_code        AS cityCode,
+            a.city_name        AS cityName,
+            a.county_code      AS countyCode,
+            a.county_name      AS countyName,
+            a.town_code        AS townCode,
+            a.town_name        AS townName,
+            a.area_cancel      AS areaCancel,
+            a.operate_state    AS operateState,
+            a.app_code         AS appCode,
+            t.name             AS appName,
+            a.area_level       AS areaLevel,
+            getRegionLevel(a.area_code)  AS 'regionLevel'
+        FROM
+            sys_area_info a
+        LEFT JOIN szsn_gateway.t_app t ON a.app_code = t.app_code
+        WHERE
+             a.state = '1'
+--         AND (a.update_time is null or a.update_time = '')
+        <if test="parentAreaCode != '' and parentAreaCode != null ">
+            AND a.parent_area_code = #{parentAreaCode}
+        </if>
+        <if test="appCode != '' and appCode != null ">
+            AND a.app_code = #{appCode}
+        </if>
+        ORDER BY a.area_code
+    </select>
+
+    <select id="getAreaByAreaCode" resultType="java.util.Map">
+        SELECT
+        a.area_id          AS areaId,
+        a.area_code        AS areaCode,
+        a.area_name        AS areaName,
+        a.parent_area_code AS parentAreaCode,
+        a.full_area_name   AS fullAreaName,
+        a.state,
+        a.province_code    AS provinceCode,
+        a.province_name    AS provinceName,
+        a.city_code        AS cityCode,
+        a.city_name        AS cityName,
+        a.county_code      AS countyCode,
+        a.county_name      AS countyName,
+        a.town_code        AS townCode,
+        a.town_name        AS townName,
+        a.area_cancel      AS areaCancel,
+        a.app_code         AS appCode,
+        getRegionLevel(a.area_code)  AS 'regionLevel'
+        FROM
+        sys_area_info a
+        where
+        a.state = '1'
+        <if test="areaCode != '' and areaCode != null ">
+            and a.area_code = #{areaCode}
+        </if>
+        order by a.area_code
+    </select>
+
+    <select id="getAreaList" resultType="java.util.Map">
+        SELECT
+        a.area_id          AS areaId,
+        a.area_code        AS areaCode,
+        a.area_name        AS areaName,
+        a.parent_area_code AS parentAreaCode,
+        a.full_area_name   AS fullAreaName,
+        a.state,
+        a.province_code    AS provinceCode,
+        a.province_name    AS provinceName,
+        a.city_code        AS cityCode,
+        a.city_name        AS cityName,
+        a.county_code      AS countyCode,
+        a.county_name      AS countyName,
+        a.town_code        AS townCode,
+        a.town_name        AS townName,
+        a.area_cancel      AS areaCancel,
+        a.app_code         AS appCode,
+        getRegionLevel(a.area_code)  AS 'regionLevel'
+        FROM
+        sys_area_info a
+        where
+        1=1
+        <if test="parentAreaCode != '' and parentAreaCode != null ">
+            and a.parent_area_code = #{parentAreaCode}
+        </if>
+        <if test="areaCode != '' and areaCode != null ">
+            and a.area_code = #{areaCode}
+        </if>
+        <if test="state != '' and state != null ">
+            and a.state = #{state}
+        </if>
+        order by a.area_code
+    </select>
+    <select id="getAreaInfoByAreaId" resultType="java.util.Map">
+        SELECT
+            a.area_id          AS areaId,
+            a.area_code        AS areaCode,
+            a.area_name        AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.full_area_name   AS fullAreaName,
+            a.state,
+            a.province_code    AS provinceCode,
+            a.province_name    AS provinceName,
+            a.city_code        AS cityCode,
+            a.city_name        AS cityName,
+            a.county_code      AS countyCode,
+            a.county_name      AS countyName,
+            a.town_code        AS townCode,
+            a.town_name        AS townName,
+            a.area_cancel      AS areaCancel,
+            a.app_code         AS appCode,
+            a.operate_state    AS operateState,
+            a.area_level       AS areaLevel,
+            getRegionLevel (a.area_code) AS 'regionLevel'
+        FROM
+            sys_area_info a
+        <where>
+            <if test="areaId != '' and areaId != null ">
+                AND a.area_id = #{areaId}
+            </if>
+            <if test="areaCode != '' and areaCode != null ">
+                AND a.area_code = #{areaCode}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insertArea">
+        INSERT INTO
+        sys_area_info
+        ( area_id,init_area_id,area_code,area_name,parent_area_code,full_area_name,state,province_code,
+        province_name,city_code,city_name,county_code,county_name,town_code,town_name,area_cancel,
+        app_code,create_time,operate_state)
+        VALUES
+         (#{sysAreaManage.areaId},#{sysAreaManage.initAreaId},#{sysAreaManage.areaCode},#{sysAreaManage.areaName}, #{sysAreaManage.parentAreaCode},
+         #{sysAreaManage.fullAreaName}, #{sysAreaManage.state},#{sysAreaManage.provinceCode},#{sysAreaManage.provinceName},
+         #{sysAreaManage.cityCode},#{sysAreaManage.cityName},#{sysAreaManage.countyCode},#{sysAreaManage.countyName},
+         #{sysAreaManage.townCode},#{sysAreaManage.townName},#{sysAreaManage.areaCancel},
+         #{sysAreaManage.appCode},#{sysAreaManage.createTime},#{sysAreaManage.operateState})
+    </insert>
+
+    <!--判断机构名称是否唯一-->
+    <select id="isUnique" parameterType="String" resultType="Integer">
+        SELECT COUNT(*) FROM  sys_area_info
+        <where>
+                1 = 1
+                and state = '1'
+            <if test="areaCode != null and areaCode.length() > 0">
+                and area_code = #{areaCode}
+            </if>
+        </where>
+    </select>
+    <!--更新区划信息-->
+    <update id="updateArea">
+        UPDATE sys_area_info SET
+            area_code = #{sysAreaManage.areaCode},
+            area_name = #{sysAreaManage.areaName},
+            state = #{sysAreaManage.state},
+            area_cancel = #{sysAreaManage.areaCancel},
+            update_time = #{sysAreaManage.updateTime},
+            operate_state = #{sysAreaManage.operateState},
+            create_time = #{sysAreaManage.createTime},
+            area_level = #{sysAreaManage.areaLevel}
+        <where>
+            area_id = #{sysAreaManage.areaId}
+        </where>
+    </update>
+
+    <update id="updateAreaOfTimeAndState">
+        UPDATE sys_area_info SET
+        update_time = #{sysAreaManage.updateTime},
+        operate_state = #{sysAreaManage.operateState}
+        <where>
+            area_id = #{sysAreaManage.areaId}
+        </where>
+    </update>
+
+    <select id="findByAreaCode" resultType="java.lang.Integer">
+        select count(*) from sys_area_info
+        <where>
+                state = '1'
+            <if test="areaCode != null and areaCode.length() > 0">
+                and parent_area_code = #{areaCode}
+            </if>
+        </where>
+    </select>
+    <select id="findByAreaId" resultType="java.lang.String">
+        select
+               area_code  AS  areaCode
+        from   sys_area_info
+        <where>
+        state = '1'
+        <if test="areaId != null and areaId.length() > 0">
+            and area_id = #{areaId}
+        </if>
+        </where>
+    </select>
+
+    <update id="deleteArea">
+        UPDATE sys_area_info
+        SET  state = '0'
+        <where>
+            area_id = #{areaId}
+        </where>
+    </update>
+
+    <insert id="insertHistory" >
+        INSERT INTO
+        sys_area_info_history
+        (area_id,area_code,area_name,parent_area_code,full_area_name,state,province_code,
+        province_name,city_code,city_name,county_code,county_name,town_code,town_name,area_cancel,
+        record_year,version,app_code)
+        VALUES
+         (#{sysAreaManage.areaId},#{sysAreaManage.areaCode},#{sysAreaManage.areaName}, #{sysAreaManage.parentAreaCode},
+         #{sysAreaManage.fullAreaName}, #{sysAreaManage.state},#{sysAreaManage.provinceCode},#{sysAreaManage.provinceName},
+         #{sysAreaManage.cityCode},#{sysAreaManage.cityName},#{sysAreaManage.countyCode},#{sysAreaManage.countyName},
+         #{sysAreaManage.townCode},#{sysAreaManage.townName},#{sysAreaManage.areaCancel},
+         #{sysAreaManage.recordYear},#{sysAreaManage.version},#{sysAreaManage.appCode})
+    </insert>
+
+    <select id="isHistoryUnique" resultType="java.lang.Integer">
+        SELECT
+            count(*)
+        FROM
+            sys_area_info_history t
+        WHERE
+            t.area_code = #{sysAreaManage.areaCode}
+        AND t.record_year = #{sysAreaManage.recordYear}
+        AND t.version = #{sysAreaManage.version}
+    </select>
+
+    <select id="getHistoryById" resultType="java.util.Map">
+        SELECT
+            a.name,
+            a.app_code,
+            t.record_year,
+            t.version
+        FROM
+            sys_area_info_history t
+        LEFT JOIN szsn_gateway.t_app a ON t.app_code = a.app_code
+        WHERE t.area_id = #{areaId}
+    </select>
+
+    <select id="getAppName" resultType="java.util.Map">
+        SELECT DISTINCT
+            a.app_code AS appCode,
+            a.name AS appName
+        FROM
+            sys_area_info_history t
+        LEFT JOIN szsn_gateway.t_app a ON t.app_code = a.app_code
+        WHERE t.area_id = #{areaId}
+    </select>
+
+    <select id="getOneHistoryArea" resultType="java.util.Map">
+        SELECT
+            a.history_id AS historyId,
+            a.area_id AS areaId,
+            a.area_code AS areaCode,
+            a.area_name AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.full_area_name AS fullAreaName,
+            a.state,
+            a.province_code AS provinceCode,
+            a.province_name AS provinceName,
+            a.city_code AS cityCode,
+            a.city_name AS cityName,
+            a.county_code AS countyCode,
+            a.county_name AS countyName,
+            a.town_code AS townCode,
+            a.town_name AS townName,
+            a.area_cancel AS areaCancel,
+            a.record_year AS recordYear,
+            a.version AS version,
+            a.app_code AS appCode,
+            t.name,
+            getRegionLevel (a.area_code) AS 'regionLevel'
+        FROM
+            sys_area_info_history a
+        LEFT JOIN szsn_gateway.t_app t ON a.app_code = t.app_code
+        WHERE
+            a.area_id = #{areaId}
+        AND a.app_code = #{appCode}
+        AND a.version = #{version}
+        AND a.record_year = #{recordYear}
+    </select>
+
+    <select id="getHistoryArea" resultType="java.util.Map">
+        SELECT
+            a.history_id AS historyId,
+            a.area_id AS areaId,
+            a.area_code AS areaCode,
+            a.area_name AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.full_area_name AS fullAreaName,
+            a.state,
+            a.province_code AS provinceCode,
+            a.province_name AS provinceName,
+            a.city_code AS cityCode,
+            a.city_name AS cityName,
+            a.county_code AS countyCode,
+            a.county_name AS countyName,
+            a.town_code AS townCode,
+            a.town_name AS townName,
+            a.area_cancel AS areaCancel,
+            a.record_year AS recordYear,
+            a.version AS version,
+            a.app_code AS appCode,
+            getRegionLevel (a.area_code) AS 'regionLevel'
+        FROM
+            sys_area_info_history a
+        WHERE
+            a.history_id = #{historyId}
+    </select>
+
+    <select id="getSyncAreaList" resultType="java.util.Map">
+        SELECT
+            a.area_id          AS areaId,
+            a.area_code        AS areaCode,
+            a.area_name        AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.area_level       AS areaLevel,
+            a.app_code         AS appCode
+        FROM
+            sys_area_info a
+        WHERE a.app_code = #{appCode}
+        <if test="createDate != null and createDate.length() > 0">
+            AND a.create_time like concat('%',#{createDate},'%')
+        </if>
+    </select>
+
+    <select id="getSyncAreaOne" resultType="java.util.Map">
+        SELECT
+            a.area_id          AS areaId,
+            a.area_code        AS areaCode,
+            a.area_name        AS areaName,
+            a.parent_area_code AS parentAreaCode,
+            a.app_code         AS appCode
+        FROM
+            sys_area_info a
+        WHERE a.app_code = #{appCode}
+        AND a.area_code = #{areaCode}
+    </select>
+
+    <update id="updateSyncArea">
+        UPDATE sys_area_info SET
+        area_code = #{map.area_code},
+        area_name = #{map.area_name},
+        parent_area_code = #{map.parent_area_code}
+        WHERE
+           app_code = #{map.app_code}
+        AND
+          init_area_id = #{map.init_area_id}
+
+    </update>
+
+    <select id="getAppOfArea" resultType="java.util.Map">
+        SELECT
+            p.app_code AS areaCode,
+            p. NAME AS areaName
+        FROM
+            (
+                SELECT
+                    m.APP_CODE
+                FROM
+                    sys_area_info m
+                GROUP BY
+                    m.APP_CODE
+            ) t
+        LEFT JOIN szsn_gateway.t_app p ON t.APP_CODE = p.app_code
+        ORDER BY
+            p.APP_CODE DESC
+    </select>
+
+    <select id="getRootNode" resultType="java.util.Map">
+        SELECT
+            *
+        FROM
+            sys_area_info s
+        WHERE
+            s.app_code = #{appCode}
+        AND s.parent_area_code = #{rootCode}
+    </select>
+
+    <select id="getRootArea" resultType="java.util.Map">
+        SELECT
+            s.app_code AS id,
+            0 AS parentId,
+            s.app_code AS value,
+            s.`name` AS title,
+            s.app_code AS appCode,
+            'true' AS isRoot
+        FROM
+        (
+            SELECT
+               app_code
+            FROM
+               sys_area_info
+            GROUP BY
+               app_code
+        ) m
+        LEFT JOIN szsn_gateway.t_app s ON m.app_code = s.app_code
+        WHERE
+        <choose>
+            <when test="appCode != null and appCode != '' ">
+                s.app_code = #{appCode}
+            </when>
+            <otherwise>
+                s.app_code IS NOT NULL
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="getAreaInfoByParentCode" resultType="com.zdww.agro.manager.model.SysAreaEntity" parameterType="java.lang.String">
+        select
+        `area_id` as areaId,
+        `area_code` as areaCode,
+        `area_name` as areaName,
+        `parent_area_code` as parentAreaCode,
+        `full_area_name` as fullAreaName,
+        `state` as state,
+        `province_code` as provinceCode,
+        `province_name` as provinceName,
+        `city_code` as cityCode,
+        `city_name` as cityName,
+        `county_code` as countyCode,
+        `county_name` as countyName,
+         `town_code` as townCode,
+        `town_name` as townName,
+        `area_cancel` as areaCancel,
+        `app_code` as appCode,
+        `create_time` as createTime,
+        `update_time` as updateTime,
+        `operate_state` as operateState,
+        `update_code` as updateCode,
+        `area_level` as areaLevel,
+        `init_area_id` as initAreaId
+        from agro_bp_sz.sys_area_info
+        where parent_area_code = #{areaCode} AND app_code = "AM1567712804226600960"
+    </select>
+</mapper>

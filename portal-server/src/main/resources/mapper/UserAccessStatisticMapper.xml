@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.portal.dao.UserAccessStatisticDao">
+    <resultMap id="userAccessStatistic" type="com.zdww.agro.portal.model.UserAccessStatistic">
+        <id column="ID" property="id" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="APP_NAME" property="appName" />
+        <result column="HIT_NUM" property="hitNum" />
+    </resultMap>
+    <select id="getUserTotalHit" resultMap="userAccessStatistic">
+        select * from easy_sight.user_access_statistics
+        where APP_CODE = #{appCode}
+    </select>
+    <insert id="insertUserHitNum">
+         insert into easy_sight.user_access_statistics(ID,APP_CODE,APP_NAME,HIT_NUM)
+          values (#{userAccessStatistic.id},#{userAccessStatistic.appCode},#{userAccessStatistic.appName},#{userAccessStatistic.hitNum})
+    </insert>
+    <update id="updateUserHitNum">
+        UPDATE easy_sight.user_access_statistics SET
+        HIT_NUM = #{userAccessStatistic.hitNum}
+        <where>
+            ID = #{userAccessStatistic.id}
+        </where>
+    </update>
+
+    <insert id="insertUserLoginLog">
+        insert into portal_login_log(user_acct_id,login_time)VALUES(#{userAcctId},#{loginTime})
+    </insert>
+
+    <select id="getUserNum" resultType="java.util.Map">
+        SELECT
+            sum(a.normal_num + b.sync_num) AS userNum
+        FROM
+            (
+                SELECT
+                    count(*) AS normal_num,
+                    'user' AS type
+                FROM
+                    sys_account
+            ) a
+        LEFT JOIN (
+            SELECT
+                count(*) AS sync_num,
+                'user' AS type
+            FROM
+                sys_account_middle
+        ) b ON a.type = b.type
+    </select>
+
+    <select id="getLoginUserNum" resultType="java.util.Map">
+        select count(*) as loginUserNum from portal_login_log
+    </select>
+
+    <select id="getLivenessUser" resultType="java.util.Map">
+        SELECT
+            sum(a.num) AS livenessNum
+        FROM
+            (
+                SELECT
+                    CASE
+                WHEN count(*) > 1 THEN
+                    1
+                ELSE
+                    1
+                END num
+                FROM
+                    portal_login_log
+                GROUP BY
+                    user_acct_id
+            ) a
+    </select>
+
+    <select id="getLivenessLevelUser" resultType="java.util.Map">
+        SELECT
+        count(IF(t.logNum &gt; 15, TRUE, NULL)) AS highLevel,
+        count(IF (t.logNum &gt;= 10 AND t.logNum &lt;= 15,TRUE,NULL)) AS middleLevel,
+        count(IF(t.logNum &lt; 10, TRUE, NULL)) AS lowLevel
+        FROM
+        (
+            SELECT
+                count(*) AS logNum
+            FROM
+                portal_login_log
+            GROUP BY
+                user_acct_id
+        ) t
+    </select>
+
+    <select id="getOperateLog" resultType="java.util.Map">
+        SELECT
+            IFNULL(a.USER_NAME, '信息中心') AS userName,
+            p.login_time AS operateTime,
+            '苏州市农业农村云平台' AS systemName,
+            '系统登录' AS operateType,
+            '登录成功' AS result
+        FROM
+            portal_login_log p
+        LEFT JOIN sys_account a ON p.user_acct_id = a.USER_ACCT_ID
+        LEFT JOIN sys_account_middle m ON p.user_acct_id = m.SYNC_USER_ACCT_ID
+        ORDER BY p.login_time DESC
+        <if test="pageSize != 0 and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <select id="getSsoLoginLog" resultType="java.util.Map">
+        SELECT
+            IFNULL(t.USER_NAME, '信息中心') AS userName,
+            s.click_time AS operateTime,
+            g.name AS systemName,
+            '单点登录' AS operateType,
+            '单点登录成功' AS result
+        FROM
+            portal_sso_log s
+        LEFT JOIN sys_account t ON s.user_name = t.USER_NAME
+        LEFT JOIN szsn_gateway.t_app g ON s.app_code = g.app_code
+        ORDER BY s.click_time desc
+        <if test="pageSize != 0 and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+</mapper>

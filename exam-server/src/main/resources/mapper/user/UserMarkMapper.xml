@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.modules.user.mark.mapper.UserMarkMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.modules.user.mark.entity.UserMark">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="exam_id" property="examId" />
+        <result column="try_count" property="tryCount" />
+        <result column="max_score" property="maxScore" />
+        <result column="passed" property="passed" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <resultMap id="PaperResultMap" type="com.zdww.agro.exam.modules.paper.entity.Paper">
+        <id column="id" property="id" />
+        <result column="title" property="title" />
+        <result column="user_id" property="userId" />
+        <result column="exam_id" property="examId" />
+        <result column="user_name" property="userName" />
+        <result column="create_time" property="createTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`user_id`,`exam_id`,`try_count`,`max_score`,`passed`,`create_time`,`update_time`
+    </sql>
+
+
+    <resultMap id="ListResultMap"
+               type="com.zdww.agro.exam.modules.user.mark.dto.response.UserMarkRespDTO"
+               extends="BaseResultMap">
+        <result column="title" property="title" />
+        <result column="real_name" property="realName" />
+        <result column="userCount" property="userCount" />
+        <result column="tryCountTotal" property="tryCountTotal" />
+        <result column="countWaitOpt" property="countWaitOpt" />
+    </resultMap>
+
+
+    <select id="paging" resultMap="ListResultMap">
+        SELECT k.* FROM
+            (SELECT t.*, COUNT(IF(ep.state='1',1, null)) AS countWaitOpt
+            FROM el_paper ep LEFT JOIN
+                (SELECT ee.title, ue.exam_id, count(ue.user_id) as userCount, sum(ue.try_count) as tryCountTotal, ue.create_time
+                FROM el_user_exam ue
+                       LEFT JOIN el_exam ee ON ue.exam_id=ee.id
+                       LEFT JOIN sys_user uc ON ue.user_id=uc.id
+                WHERE ee.id IS NOT NULL AND uc.id IS NOT NULL
+
+                GROUP BY ue.exam_id) t ON t.exam_id = ep.exam_id
+            GROUP BY t.exam_id) k
+        WHERE k.title LIKE '%${query.title}%'
+    </select>
+
+    <select id="markList" resultMap="PaperResultMap">
+        SELECT id, title, user_id, user_name, exam_id, create_time, has_saq, state
+        FROM el_paper
+        WHERE exam_id = #{query.id}
+        <if test="query!=null">
+            <if test="query.userName!=null and query.userName!=''">
+                AND user_name LIKE '%${query.userName}%'
+            </if>
+            <if test="query.state!=null and query.state!=''">
+                AND `state` =  #{query.state}
+            </if>
+        </if>
+    </select>
+</mapper>

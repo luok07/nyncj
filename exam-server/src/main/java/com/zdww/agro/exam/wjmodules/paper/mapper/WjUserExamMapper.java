@@ -1,0 +1,29 @@
+package com.zdww.agro.exam.wjmodules.paper.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.zdww.agro.exam.modules.user.exam.dto.request.UserExamReqDTO;
+import com.zdww.agro.exam.wjmodules.paper.dto.response.UserExamRespDTO;
+import com.zdww.agro.exam.wjmodules.paper.entity.UserExam;
+import org.apache.ibatis.annotations.Param;
+
+/**
+* <p>
+* 考试记录Mapper
+* </p>
+*
+* @author lsp
+* @since 2020-09-21 15:13
+*/
+public interface WjUserExamMapper extends BaseMapper<UserExam> {
+
+    /**
+     * 我的考试分页
+     * @param page
+     * @param query
+     * @return
+     */
+    IPage<UserExamRespDTO> paging(Page page, @Param("query") UserExamReqDTO query);
+
+}

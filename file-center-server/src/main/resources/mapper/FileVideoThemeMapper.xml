@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileVideoThemeMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.entity.FileVideoTheme" id="fileVideoTheme">
+        <result property="themeId"    column="theme_id"    />
+        <result property="themeName"    column="theme_name"    />
+        <result property="paraId"    column="para_id"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="createUser"    column="create_user"    />
+        <result property="studyLimitDate"    column="study_limit_date"    />
+        <result property="themeDescription"    column="theme_description"    />
+    </resultMap>
+
+
+    <select id="getThemeList" resultMap="fileVideoTheme">
+        select
+          *
+        from dfm_file_video_theme t left join sys_parameter p
+        on t.para_id = p.PARA_ID
+        <where>
+            t.theme_name like concat('%', #{themeName}, '%')
+        </where>
+        order by t.create_time desc
+        <if test="pageSize != 0 and pageStart != null">
+            limit #{pageStart},#{pageSize}
+        </if>
+    </select>
+
+    <insert id="saveTheme" parameterType="com.zdww.agro.fileCenter.entity.FileVideoTheme">
+        insert into dfm_file_video_theme(theme_id,theme_name,para_id,create_time,create_user,study_limit_date,theme_description)
+        values(#{themeId},#{themeName},#{paraId},#{createTime},#{createUser},#{studyLimitDate},#{themeDescription})
+    </insert>
+
+    <update id="updateTheme" parameterType="com.zdww.agro.fileCenter.entity.FileVideoTheme">
+        update dfm_file_video_theme
+        set theme_name = #{themeName},
+            para_id = #{paraId},
+            study_limit_date = #{studyLimitDate},
+            theme_description = #{themeDescription}
+        where theme_id = #{themeId}
+    </update>
+
+    <delete id="deleteTheme">
+        delete from dfm_file_video_theme where theme_id = #{themeId}
+    </delete>
+
+    <select id="validateThemeIsUsed" resultType="java.lang.Integer">
+        select count(*) from dfm_file_center t where t.file_theme_id = #{themeId}
+    </select>
+
+    <select id="isThemeNameRepeat" resultType="java.lang.Integer">
+        select
+           count(*)
+        from dfm_file_video_theme t
+        <where>
+            <choose>
+                <when test="themeId != null and themeId != ''">
+                    t.theme_id != #{themeId}
+                    and t.theme_name = #{themeName}
+                </when>
+                <otherwise>
+                    t.theme_name = #{themeName}
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <select id="getFileTheme" resultMap="fileVideoTheme">
+        select
+          t.theme_id,
+          t.theme_name
+        from dfm_file_video_theme t
+    </select>
+</mapper>

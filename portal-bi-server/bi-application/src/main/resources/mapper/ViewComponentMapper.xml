@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.bi.core.mapper.ViewComponentMapper">
+    <select id="findList" resultType="com.zdww.agro.bi.core.entity.ViewComponent">
+        SELECT
+        `id`,
+        `create_user_name`,
+        `update_user_name`,
+        `create_user_id`,
+        `update_user_id`,
+        `create_time`,
+        `update_time`,
+        `deleted_flag`,
+        `ename`,
+        `name`,
+        `comment`,
+        `content`,
+        `icon`,
+        `status`,
+        `order_number`,
+        `type_id`,
+        `is_public`
+        FROM
+        `view_component`
+        <where>
+            `deleted_flag` = '0'
+            <if test="isPublic!=null">
+                <choose>
+                    <when test="isPublic">
+                        and `is_public` = '1'
+                    </when>
+                    <otherwise>
+                        and `is_public` = '0'
+                    </otherwise>
+                </choose>
+                <if test="isPublic!=true and userId != null">
+                    and `create_user_id` = #{userId}
+                </if>
+            </if>
+            <if test="isPublic==null">
+                and `is_public` = '1'
+                and `create_user_id` = #{userId}
+            </if>
+
+            <if test="typeId !=null">
+                and `type_id` = #{typeId}
+            </if>
+            <if test="name !=null and name !=''">
+                and `name` like CONCAT('%',#{name},'%')
+            </if>
+        </where>
+        ORDER BY `order_number`
+    </select>
+
+    <select id="getOne" resultType="com.zdww.agro.bi.core.entity.ViewComponent">
+        SELECT `id`,
+               `create_user_name`,
+               `update_user_name`,
+               `create_user_id`,
+               `update_user_id`,
+               `create_time`,
+               `update_time`,
+               `deleted_flag`,
+               `ename`,
+               `name`,
+               `comment`,
+               `content`,
+               `icon`,
+               `status`,
+               `order_number`,
+               `type_id`,
+               `is_public`
+        FROM `view_component`
+        WHERE `deleted_flag` = false
+          and `ename` = #{ename}
+        limit 0,1
+    </select>
+</mapper>

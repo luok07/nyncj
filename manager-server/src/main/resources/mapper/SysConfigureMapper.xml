@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysConfigureDao">
+    <resultMap id="configureMap" type="com.zdww.agro.manager.model.SysConfig">
+        <id column="CONFIG_ID" property="configId" />
+        <result column="PAGE_CONFIG_DESCRIPTION" property="pageConfigDescription" />
+        <result column="FILE_ID" property="fileId" />
+        <result column="PLATFORM_ID" property="platformId" />
+        <result column="STATE" property="state" />
+        <result column="CREATE_TIME" property="createTime" />
+        <result column="PARA_TYPE_ID" property="paraTypeId" />
+        <result column="PARA_ID" property="paraId" />
+        <result column="PARA_CODE" property="paraCode" />
+    </resultMap>
+
+    <select id="findByConfigId" parameterType="Integer" resultMap="configureMap">
+        SELECT * FROM sys_config_info
+        <where>
+            CONFIG_ID = #{configId}
+        </where>
+    </select>
+
+    <!--新增配置信息-->
+    <insert id="addConfig">
+        <selectKey keyProperty="configId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+        INSERT INTO sys_config_info
+        (CONFIG_ID,PAGE_CONFIG_DESCRIPTION,FILE_ID,PLATFORM_ID,STATE,PARA_TYPE_ID,PARA_ID,CREATE_TIME,PARA_CODE)
+        VALUES
+        (#{configId},#{sysConfig.pageConfigDescription},#{sysConfig.fileId},
+        #{sysConfig.platformId},#{sysConfig.state},#{sysConfig.paraTypeId},#{sysConfig.paraId},#{sysConfig.createTime},#{sysConfig.paraCode})
+    </insert>
+    <!--编辑配置信息-->
+    <update id="editConfig">
+        UPDATE sys_config_info SET
+        PARA_TYPE_ID = #{sysConfig.paraTypeId},
+        PARA_ID = #{sysConfig.paraId},
+        PAGE_CONFIG_DESCRIPTION = #{sysConfig.pageConfigDescription},
+        FILE_ID = #{sysConfig.fileId},
+        PLATFORM_ID = #{sysConfig.platformId},
+        PARA_CODE = #{sysConfig.paraCode},
+        CREATE_TIME=#{sysConfig.createTime}
+        <where>
+            CONFIG_ID = #{sysConfig.configId}
+        </where>
+    </update>
+    <!--启用配置信息-->
+    <update id="startConfig" parameterType="String">
+        UPDATE sys_config_info SET
+        STATE = '1'
+        <where>
+            <if test="configId != null and configId.length() > 0">
+                CONFIG_ID = #{configId}
+            </if>
+        </where>
+    </update>
+
+    <!--停用配置信息-->
+    <update id="stopConfig" parameterType="String">
+        UPDATE sys_config_info SET
+        STATE = '0'
+        <where>
+            <if test="configId != null and configId.length() > 0">
+                CONFIG_ID = #{configId}
+            </if>
+        </where>
+    </update>
+    <!-- 通过configId删除关系 -->
+    <delete id="deleteConfig">
+        DELETE FROM sys_config_info
+        <where>
+            <if test="groupId !=null">
+                CONFIG_ID in
+                <foreach collection="groupId" item="item" index="index"
+                         open="(" separator="," close=")">
+                    #{item}
+                </foreach>
+            </if>
+        </where>
+    </delete>
+    <!--获取configure表数据-->
+    <select id="configureList" resultType="java.util.HashMap">
+        SELECT DISTINCT sci.CONFIG_ID AS configId,
+        sci.PAGE_CONFIG_DESCRIPTION AS pageConfigDescription,
+        sci.FILE_ID AS fileId,
+        sci.PLATFORM_ID AS platformId,
+        sci.STATE AS state,
+        sci.CREATE_TIME AS createTime,
+        sci.PARA_TYPE_ID AS paraTypeId,
+        sci.PARA_ID AS paraId,
+        sci.PARA_CODE AS paraCode,
+        spt.PARA_TYPE_NAME AS pageType,
+        sp.PARA_NAME AS pageConfigType,
+        spi.PLATFORM_NAME AS platformName
+        FROM sys_config_info sci INNER JOIN sys_platform_info spi ON sci.PLATFORM_ID = spi.PLATFORM_ID
+        INNER JOIN sys_parameter sp ON sci.PARA_ID = sp.PARA_ID
+        INNER JOIN sys_parameter_type spt ON sci.PARA_TYPE_ID = spt.PARA_TYPE_ID
+        <where>
+            <if test="platformId != null and platformId.length() > 0">
+                sci.PLATFORM_ID IN (SELECT platform_id FROM sys_platform_info,(SELECT getPlatChildrenList(#{platformId}) AS cids) t WHERE FIND_IN_SET(platform_id,cids))
+            </if>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND sci.PARA_TYPE_ID = #{paraTypeId}
+            </if>
+            <if test="paraId != null and paraId.length() > 0">
+                AND sci.PARA_ID = #{paraId}
+            </if>
+        </where>
+        ORDER BY sci.CREATE_TIME DESC
+        <if test="pageSize != null and start != null">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+
+    <!--获取configure表数据总量-->
+    <select id="configureSize" parameterType="String" resultType="Integer">
+        SELECT COUNT(*)
+        FROM sys_config_info sci INNER JOIN sys_platform_info spi ON sci.PLATFORM_ID = spi.PLATFORM_ID
+        INNER JOIN sys_parameter sp ON sci.PARA_ID = sp.PARA_ID
+        INNER JOIN sys_parameter_type spt ON sci.PARA_TYPE_ID = spt.PARA_TYPE_ID
+        <where>
+            sci.STATE = '1'
+            <if test="platformId != null and platformId.length() > 0">
+                AND sci.PLATFORM_ID IN (SELECT platform_id FROM sys_platform_info,(SELECT getPlatChildrenList(#{platformId}) AS cids) t WHERE FIND_IN_SET(platform_id,cids))
+            </if>
+            <if test="paraTypeId != null and paraTypeId.length() > 0">
+                AND sci.PARA_TYPE_ID = #{paraTypeId}
+            </if>
+            <if test="paraId != null and paraId.length() > 0">
+                AND sci.PARA_ID = #{paraId}
+            </if>
+        </where>
+    </select>
+
+    <!--查询配置图片是否唯一-->
+    <select id="repeatCheck" parameterType="String" resultMap="configureMap">
+        SELECT * FROM sys_config_info
+        <where>
+            1 = 1
+            <if test="configId != null and configId.length() > 0">
+                AND CONFIG_ID != #{configId}
+            </if>
+            <if test="platformId != null and platformId.length() > 0">
+                AND PLATFORM_ID = #{platformId}
+            </if>
+            <if test="paraId != null and paraId.length() > 0">
+                AND PARA_ID = #{paraId}
+            </if>
+        </where>
+    </select>
+
+    <!--通过platformId和paraId查询配置信息-->
+    <select id="findByPlatformIdAndParaId" parameterType="Integer" resultMap="configureMap">
+        SELECT * FROM sys_config_info
+        <where>
+            PLATFORM_ID = #{platformId} AND PARA_CODE = #{paraCode}
+        </where>
+    </select>
+
+    <!--获取首页背景图片-->
+    <select id="getIndexPicture" parameterType="String" resultType="java.util.HashMap">
+        SELECT DISTINCT spi.ORDER_NUM,
+        IFNULL((SELECT sci.FILE_ID FROM sys_config_info sci WHERE spi.PLATFORM_ID = sci.PLATFORM_ID AND sci.PARA_CODE = #{ptxztp}) ,'') AS ptxztp,
+        IFNULL((SELECT sci.FILE_ID FROM sys_config_info sci WHERE spi.PLATFORM_ID = sci.PLATFORM_ID AND sci.PARA_CODE = #{ptwxztp}) ,'') AS ptwxztp,
+        IFNULL((SELECT sci.FILE_ID FROM sys_config_info sci WHERE spi.PLATFORM_ID = sci.PLATFORM_ID AND sci.PARA_CODE = #{ptmstp}) ,'') AS ptmstp,
+        IFNULL((SELECT sci.FILE_ID FROM sys_config_info sci WHERE spi.PLATFORM_ID = sci.PLATFORM_ID AND sci.PARA_CODE = #{ptdbjtp}) ,'') AS ptdbjtp
+        FROM  sys_platform_info spi INNER JOIN sys_config_info sci
+        ON spi.PLATFORM_ID = sci.PLATFORM_ID
+        WHERE spi.platform_type = '1' AND spi.AREA_CODE = #{platformArea}
+        <if test="platIdList !=null">
+            AND spi.platform_id in
+            <foreach collection="platIdList" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </if>
+        ORDER BY spi.ORDER_NUM
+    </select>
+
+    <!--根据参数ID查询配置信息-->
+    <select id="findByParaId" parameterType="String" resultMap="configureMap">
+        SELECT * FROM sys_config_info
+        <where>
+            <if test="paraId != null and paraId.length() > 0">
+                PARA_ID = #{paraId}
+            </if>
+        </where>
+    </select>
+</mapper>

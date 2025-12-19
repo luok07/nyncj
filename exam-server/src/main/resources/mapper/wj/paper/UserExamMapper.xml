@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.exam.wjmodules.paper.mapper.WjUserExamMapper">
+
+    <!-- 通用查询映射结果 -->
+    <resultMap id="BaseResultMap" type="com.zdww.agro.exam.wjmodules.paper.entity.UserExam">
+        <id column="id" property="id" />
+        <result column="user_id" property="userId" />
+        <result column="exam_id" property="examId" />
+        <result column="try_count" property="tryCount" />
+        <result column="create_time" property="createTime" />
+        <result column="update_time" property="updateTime" />
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="Base_Column_List">
+        `id`,`user_id`,`exam_id`,`try_count`,`create_time`,`update_time`
+    </sql>
+
+
+    <resultMap id="ListResultMap"
+               type="com.zdww.agro.exam.wjmodules.paper.dto.response.UserExamRespDTO"
+               extends="BaseResultMap">
+        <result column="title" property="title" />
+        <result column="real_name" property="realName" />
+        <result column="paper_id" property="paperId" />
+    </resultMap>
+
+
+    <select id="paging" resultMap="ListResultMap">
+        SELECT ue.*,ee.title,c.paper_id FROM wj_user_exam ue
+        LEFT JOIN wj_exam ee ON ue.exam_id=ee.id
+        INNER JOIN ( SELECT min( id ) paper_id, exam_id FROM wj_paper GROUP BY exam_id ) c
+        on ue.exam_id=c.exam_id
+        WHERE ee.id IS NOT NULL
+
+        <if test="query!=null">
+
+            <if test="query.userId!=null and query.userId!=''">
+                AND ue.user_id='{{userId}}'
+            </if>
+
+            <if test="query.examId!=null and query.examId!=''">
+                AND ue.exam_id = #{query.examId}
+            </if>
+
+            <if test="query.title!=null and query.title!=''">
+                AND ee.title LIKE '%${query.title}%'
+            </if>
+
+        </if>
+
+    </select>
+</mapper>

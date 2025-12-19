@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.mapper.TaskExMapper">
+
+    <insert id="setDynamicForm" parameterType="com.zdww.agro.manager.dto.DynamicFormDTO" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ACT_EX_DYNAMIC_FORM (JSON_FORM,JSON_PARAM,UPDATE_TIME) values (#{jsonForm},#{jsonParam},now())
+    </insert>
+
+    <select id="getDynamicForm" resultType="com.zdww.agro.manager.dto.DynamicFormDTO">
+        SELECT ID,JSON_FORM,JSON_PARAM,UPDATE_TIME FROM ACT_EX_DYNAMIC_FORM WHERE ID = #{id}
+    </select>
+
+
+    <select id="getDynamicFormByResourceId" resultType="com.zdww.agro.manager.vo.FormMapVo">
+        SELECT RESOURCE_ID,FORM_ID,CREATE_TIME,UPDATE_TIME
+        FROM
+            ACT_EX_FROM_MAP
+        WHERE RESOURCE_ID = #{resourceId}
+        ORDER BY UPDATE_TIME
+    </select>
+
+    <select id="getDynamicForms" resultType="com.zdww.agro.manager.dto.DynamicFormDTO">
+         SELECT ID,JSON_FORM,JSON_PARAM,UPDATE_TIME FROM ACT_EX_DYNAMIC_FORM WHERE
+          ID IN
+        <foreach item="id" collection="list" separator="," open="(" close=")" index="index">
+          #{id}
+        </foreach>
+    </select>
+
+    <update id="updateDynamicForm">
+        UPDATE ACT_EX_DYNAMIC_FORM SET JSON_FORM = #{jsonForm},JSON_PARAM = #{jsonParam} WHERE ID = #{id}
+    </update>
+
+    <delete id="removeDynamicForm">
+        DELETE FROM  ACT_EX_DYNAMIC_FORM WHERE  ID = #{id}
+    </delete>
+
+    <select id="getParam" resultType="com.zdww.agro.manager.dto.DynamicFormDTO">
+        SELECT JSON_PARAM FROM ACT_EX_PARAM WHERE TASK_ID = #{taskId}
+    </select>
+</mapper>

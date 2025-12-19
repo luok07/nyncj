@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DbSourceMapper">
+
+    <resultMap type="com.zdww.agro.data.entity.DbSource" id="DbSourceResult">
+        <result property="id"    column="id"    />
+        <result property="dataSourceCode"    column="data_source_code"    />
+        <result property="dataSourceName"    column="data_source_name"    />
+        <result property="databaseType"    column="database_type"    />
+        <result property="driveClass"    column="drive_class"    />
+        <result property="dataSourceUrl"    column="data_source_url"    />
+        <result property="databaseName"    column="database_name"    />
+        <result property="databaseUserName"    column="database_user_name"    />
+        <result property="databasePassword"    column="database_password"    />
+        <result property="remarks"    column="remarks"    />
+        <result property="databaseIp"    column="database_ip"    />
+        <result property="databasePort"    column="database_port"    />
+        <result property="serviceName"    column="service_name"    />
+
+
+    </resultMap>
+
+    <sql id="selectDbSourceVo">
+        select id, data_source_code, data_source_name, database_type, drive_class, data_source_url, database_name, database_user_name, database_password, remarks,database_port,database_ip,service_name from dfm_data_source
+    </sql>
+
+    <select id="selectDbSourceList" parameterType="DbSource" resultMap="DbSourceResult">
+        <include refid="selectDbSourceVo"/>
+        <where>
+            <if test="dataSourceCode != null  and dataSourceCode != ''"> and data_source_code = #{dataSourceCode}</if>
+            <if test="dataSourceName != null  and dataSourceName != ''"> and data_source_name like concat('%', #{dataSourceName}, '%')</if>
+            <if test="databaseType != null  and databaseType != ''"> and database_type = #{databaseType}</if>
+            <if test="driveClass != null  and driveClass != ''"> and drive_class = #{driveClass}</if>
+            <if test="dataSourceUrl != null  and dataSourceUrl != ''"> and data_source_url = #{dataSourceUrl}</if>
+            <if test="databaseName != null  and databaseName != ''"> and database_name like concat('%', #{databaseName}, '%')</if>
+            <if test="databaseUserName != null  and databaseUserName != ''"> and database_user_name like concat('%', #{databaseUserName}, '%')</if>
+            <if test="databasePassword != null  and databasePassword != ''"> and database_password = #{databasePassword}</if>
+            <if test="remarks != null  and remarks != ''"> and remarks = #{remarks}</if>
+            <if test="databasePort != null  and databasePort != ''"> and database_port = #{databasePort}</if>
+            <if test="databaseIp != null  and databaseIp != ''"> and database_ip = #{databaseIp}</if>
+            <if test="serviceName != null  and serviceName != ''"> and service_name = #{serviceName}</if>
+        </where>
+    </select>
+
+    <select id="selectDbSourceById" parameterType="Long" resultMap="DbSourceResult">
+        <include refid="selectDbSourceVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertDbSource" parameterType="DbSource" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_data_source
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="dataSourceCode != null">data_source_code,</if>
+            <if test="dataSourceName != null">data_source_name,</if>
+            <if test="databaseType != null">database_type,</if>
+            <if test="driveClass != null">drive_class,</if>
+            <if test="dataSourceUrl != null">data_source_url,</if>
+            <if test="databaseName != null">database_name,</if>
+            <if test="databaseUserName != null">database_user_name,</if>
+            <if test="databasePassword != null">database_password,</if>
+            <if test="remarks != null">remarks,</if>
+            <if test="databasePort != null">database_port,</if>
+            <if test="databaseIp != null">database_ip,</if>
+            <if test="serviceName != null">service_name,</if>
+
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="dataSourceCode != null">#{dataSourceCode},</if>
+            <if test="dataSourceName != null">#{dataSourceName},</if>
+            <if test="databaseType != null">#{databaseType},</if>
+            <if test="driveClass != null">#{driveClass},</if>
+            <if test="dataSourceUrl != null">#{dataSourceUrl},</if>
+            <if test="databaseName != null">#{databaseName},</if>
+            <if test="databaseUserName != null">#{databaseUserName},</if>
+            <if test="databasePassword != null">#{databasePassword},</if>
+            <if test="remarks != null">#{remarks},</if>
+            <if test="databasePort != null">#{databasePort},</if>
+            <if test="databaseIp != null">#{databaseIp},</if>
+            <if test="serviceName != null">#{serviceName},</if>
+
+         </trim>
+    </insert>
+
+    <update id="updateDbSource" parameterType="DbSource">
+        update dfm_data_source
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="dataSourceCode != null">data_source_code = #{dataSourceCode},</if>
+            <if test="dataSourceName != null">data_source_name = #{dataSourceName},</if>
+            <if test="databaseType != null">database_type = #{databaseType},</if>
+            <if test="driveClass != null">drive_class = #{driveClass},</if>
+            <if test="dataSourceUrl != null">data_source_url = #{dataSourceUrl},</if>
+            <if test="databaseName != null">database_name = #{databaseName},</if>
+            <if test="databaseUserName != null">database_user_name = #{databaseUserName},</if>
+            <if test="databasePassword != null">database_password = #{databasePassword},</if>
+            <if test="remarks != null">remarks = #{remarks},</if>
+            <if test="databasePort != null">database_port = #{databasePort},</if>
+            <if test="databaseIp != null">database_ip = #{databaseIp},</if>
+            <if test="serviceName != null">service_name = #{serviceName},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDbSourceById" parameterType="Long">
+        delete from dfm_data_source where id = #{id}
+    </delete>
+
+    <delete id="deleteDbSourceByIds" parameterType="String">
+        delete from dfm_data_source where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

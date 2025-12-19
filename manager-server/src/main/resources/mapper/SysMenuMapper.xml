@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysMenuDao">
+    <resultMap id="menuMap" type="com.zdww.agro.manager.model.SysMenu">
+        <id column="MENU_ID" property="menuId" />
+        <result column="PARENT_MENU_ID" property="parentMenuId" />
+        <result column="MENU_NAME" property="menuName" />
+        <result column="MENU_URL" property="menuUrl" />
+        <result column="MENU_IMG" property="menuImg" />
+        <result column="MENU_STATE" property="menuState" />
+        <result column="IS_TREENODE" property="isTreenode" />
+        <result column="MENU_SEQ" property="menuSeq" />
+        <result column="MENU_TYPE" property="menuType" />
+        <result column="APP_CODE" property="appCode" />
+        <result column="CREATE_TIME" property="createTime" />
+    </resultMap>
+
+    <!-- 获取应用列表 -->
+    <select id="appList" resultType="java.util.HashMap">
+        SELECT
+            t.name AS appName,
+            t.app_code AS appCode,
+            d.name AS mechanismName,
+            t.status*1 AS status,
+            t.create_time AS createTime
+        FROM
+            szsn_gateway.t_app t
+        LEFT JOIN szsn_gateway.t_sys_deptment d ON t.dept_code = d.CODE
+        <where>
+            t.del_flag = '0'
+            <if test="appCode != null and appCode.length() > 0">
+                AND t.app_code = #{appCode}
+            </if>
+        </where>
+        ORDER BY
+            t.create_time DESC
+        <if test="pageSize != 0 and start != null ">
+            limit #{start},#{pageSize}
+        </if>
+    </select>
+    <!-- 获取menu列表 -->
+    <select id="menuList" resultType="java.util.HashMap">
+        SELECT
+            m.MENU_ID AS menuId,
+            m.MENU_NAME AS menuName,
+            m.PARENT_MENU_ID AS parentMenuId,
+            m.MENU_URL AS menuUrl,
+            m.CREATE_TIME AS createTime,
+            m.MENU_STATE AS menuState,
+            m.MENU_SEQ AS menuSeq,
+            m.APP_CODE AS appCode
+        FROM
+            sys_menu m
+        WHERE
+            1 = 1
+            /*MENU_STATE = '1'*/
+            AND m.APP_CODE = #{appCode}
+        order by m.MENU_SEQ
+    </select>
+
+    <select id="getParentName" parameterType="String" resultType="String">
+        SELECT
+            MENU_NAME
+        FROM
+            sys_menu
+        WHERE
+            MENU_ID = #{temp}
+    </select>
+
+    <!-- 获取menu列表总量 -->
+    <select id="menuSize" parameterType="String" resultType="Integer">
+        SELECT COUNT(*)
+        FROM sys_menu sm INNER JOIN szsn_gateway.t_app spi ON sm.APP_CODE = spi.APP_CODE
+        <where>
+            sm.MENU_STATE = '1'
+            <if test="appCode != null and appCode.length() > 0">
+                AND sm.APP_CODE IN (SELECT APP_CODE FROM szsn_gateway.t_app,(SELECT getPlatChildrenList(#{appCode}) AS cids) t WHERE FIND_IN_SET(appCode,cids))
+            </if>
+            <if test="menuName != null and menuName.length() > 0">
+                AND sm.MENU_NAME LIKE concat(concat('%',#{menuName}),'%')
+            </if>
+        </where>
+        ORDER BY sm.MENU_SEQ
+    </select>
+
+    <!-- 获取单个菜单列表 -->
+    <select id="getMenuOne" parameterType="String" resultMap="menuMap">
+        SELECT
+            *
+        FROM
+            sys_menu
+        WHERE
+        1 = 1
+        <if test="menuName != null and menuName.length() > 0">
+        AND MENU_NAME = #{menuName}
+        </if>
+        <if test="menuId != null and menuId.length() > 0">
+        AND MENU_ID = #{menuId}
+        </if>
+    </select>
+
+    <!--新增菜单信息-->
+    <insert id="addMenu">
+        INSERT INTO sys_menu
+        <selectKey keyProperty="menuId" resultType="String" order="BEFORE">
+            SELECT replace(uuid(),'-','') FROM dual;
+        </selectKey>
+        (MENU_ID,FUNCTION_ID,PARENT_MENU_ID,MENU_NAME,MENU_URL,MENU_STATE,APP_CODE,CREATE_TIME,MENU_ICON,MENU_SEQ)
+        VALUES
+        (#{SysMenuEntity.menuId},
+        #{SysMenuEntity.functionId},
+        #{SysMenuEntity.parentMenuId},
+        #{SysMenuEntity.menuName},
+        #{SysMenuEntity.menuUrl},
+        #{SysMenuEntity.menuState},
+        #{SysMenuEntity.appCode},
+        #{SysMenuEntity.createTime},
+        #{SysMenuEntity.menuIcon},
+        #{SysMenuEntity.menuSeq})
+    </insert>
+
+    <!--编辑菜单信息-->
+    <update id="editMenu">
+        UPDATE sys_menu SET
+        MENU_NAME = #{SysMenuEntity.menuName},
+        APP_CODE = #{SysMenuEntity.appCode},
+        PARENT_MENU_ID = #{SysMenuEntity.parentMenuId},
+        MENU_URL = #{SysMenuEntity.menuUrl},
+        MENU_ICON = #{SysMenuEntity.menuIcon},
+        CREATE_TIME = #{SysMenuEntity.createTime},
+        MENU_SEQ = #{SysMenuEntity.menuSeq}
+        <where>
+            MENU_ID = #{SysMenuEntity.menuId}
+        </where>
+    </update>
+
+    <!-- 通过platformId查询menuTree-->
+    <select id="getMenuTree" parameterType="String" resultType="java.util.HashMap">
+        SELECT m.MENU_ID AS 'id',
+        m.PARENT_MENU_ID AS 'parentId',
+        m.MENU_NAME AS 'title'
+        FROM sys_menu m
+        INNER JOIN sys_platform_info p
+        ON m.PLATFORM_ID = p.PLATFORM_ID
+        <where>
+                1 = 1
+            <if test="platformId != null and platformId .length() > 0">
+                AND p.PLATFORM_ID = #{platformId}
+            </if>
+            <if test="menuId!=null and menuId.length()>0">
+                and m.MENU_ID!=#{menuId}
+            </if>
+        </where>
+        ORDER BY m.MENU_SEQ
+    </select>
+
+    <!--通过menuId查询菜单信息-->
+    <select id="findByMenuId" parameterType="String" resultMap="menuMap">
+        SELECT * FROM sys_menu
+        <where>
+            <if test="menuId != null">
+                MENU_ID = #{menuId}
+            </if>
+        </where>
+    </select>
+
+    <!--删除菜单信息-->
+    <delete id="deleteMenu">
+        DELETE FROM sys_menu
+        <where>
+            MENU_ID = #{menuId}
+        </where>
+    </delete>
+
+    <!--启用菜单信息-->
+    <update id="startMenu" parameterType="String">
+        UPDATE sys_menu SET
+        MENU_STATE = '1'
+        <where>
+            <if test="menuId != null and menuId.length() > 0">
+                MENU_ID = #{menuId}
+            </if>
+        </where>
+    </update>
+
+    <!--停用菜单信息-->
+    <update id="stopMenu" parameterType="String">
+        UPDATE sys_menu SET
+        MENU_STATE = '0'
+        <where>
+            <if test="menuId != null and menuId.length() > 0">
+                MENU_ID = #{menuId}
+            </if>
+        </where>
+    </update>
+
+    <!--查询菜单信息根据父级菜单id-->
+    <select id="getParentMenuListByMenuId" resultMap="menuMap">
+        SELECT DISTINCT * FROM sys_menu
+        <where>
+            MENU_ID IN
+            <foreach collection="modules" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+            AND PARENT_MENU_ID = '0'
+        </where>
+        ORDER BY MENU_SEQ
+    </select>
+
+    <!--根据菜单id查询菜单信息-->
+    <select id="getMenuListByMenuId" resultMap="menuMap">
+        SELECT * FROM sys_menu
+        <where>
+            MENU_ID IN
+            <foreach collection="modules" item="item" index="index" open="(" separator="," close=")">
+                #{item}
+            </foreach>
+        </where>
+        ORDER BY MENU_SEQ
+    </select>
+
+    <!-- 获取二级菜单 -->
+    <select id="getSubmenus" resultMap="menuMap">
+        SELECT * FROM sys_menu
+        <where>
+            MENU_URL IS NOT NULL
+        </where>
+    </select>
+
+    <!--通过平台Id 获取菜单列表-->
+    <select id="getMenusByPlatForm"  resultType="java.util.Map">
+        SELECT
+            MENU_NAME AS menuName,
+            MENU_ID AS menuId,
+            PARENT_MENU_ID as parentMenuId
+        FROM
+            sys_menu
+        WHERE
+            MENU_STATE = '1'
+            AND APP_CODE = #{appCode}
+    </select>
+
+    <!--通过父级菜单Id 获取菜单列表-->
+    <select id="getChildrenMenus" resultMap="menuMap">
+       select m.menu_id,m.menu_name from sys_menu m
+            where m.menu_state = '1' and m.parent_menu_id =#{parentMenuId} order by m.menu_seq
+    </select>
+
+    <!--通过menuId、所属平台、父级菜单、菜单名称查询菜单-->
+    <select id="getMenuByParams" parameterType="String" resultMap="menuMap">
+        SELECT m.* FROM sys_menu m INNER JOIN sys_application p
+        ON m.APPLICATION_ID = p.APPLICATION_ID
+        <where>
+                1 = 1
+            <if test="menuId != null and menuId.length() > 0">
+                AND m.MENU_ID != #{menuId}
+            </if>
+            <if test="platformId != null and platformId.length() > 0">
+                AND p.APPLICATION_NAME = #{application_name}
+            </if>
+            <if test="parentMenuId != null and parentMenuId.length() > 0">
+                AND m.PARENT_MENU_ID = #{parentMenuId}
+            </if>
+            <if test="menuName != null and menuName.length() > 0">
+                AND m.MENU_NAME = #{menuName}
+            </if>
+        </where>
+    </select>
+
+    <!--通过parentMenuId查询menus列表-->
+    <select id="findByParentMenuId" parameterType="String" resultMap="menuMap">
+        SELECT m.* FROM sys_menu m INNER JOIN sys_platform_info p
+        ON m.APPLICATION_ID = p.APPLICATION_ID
+        <where>
+                1 = 1
+            <if test="parentMenuId != null and parentMenuId.length() > 0">
+                AND m.PARENT_MENU_ID = #{parentMenuId}
+            </if>
+            <if test="platformId != null and platformId.length() > 0">
+                AND p.APPLICATION_ID = #{platformId}
+            </if>
+        </where>
+    </select>
+
+
+    <!--第三方接口-->
+    <!--通过appCode获取菜单列表-->
+    <select id="getMenuSyncList" parameterType="String" resultType="java.util.Map">
+        SELECT
+        MENU_ID AS menuId,
+        PARENT_MENU_ID AS parentMenuId,
+        FUNCTION_ID AS syncMenuId,
+        MENU_URL AS menuUrl,
+        MENU_SEQ AS menuSeq,
+        APP_CODE AS appCode,
+        MENU_NAME AS menuName,
+        CREATE_TIME AS createTime
+        FROM sys_menu
+        <where>
+        1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+         AND APP_CODE = #{appCode}
+        </if>
+        <if test="createDate != null and createDate.length() > 0">
+         AND  CREATE_TIME like concat('%',#{createDate},'%')
+        </if>
+        </where>
+    </select>
+
+    <!--通过appCode,menuName获取菜单列表-->
+    <select id="getMenuOneSyncList" parameterType="String" resultType="java.util.Map">
+        SELECT
+        PARENT_MENU_ID AS parentMenuId,
+        MENU_URL AS menuUrl,
+        MENU_SEQ AS menuSeq,
+        APP_CODE AS appCode,
+        MENU_ID AS menuId,
+        MENU_STATE AS menuState,
+        MENU_NAME AS menuName,
+        MENU_ICON AS menuIcon
+        FROM sys_menu
+        <where>
+        1 = 1
+        <if test="appCode != null and appCode.length() > 0">
+        AND APP_CODE = #{appCode}
+        </if>
+        <if test="functionId != null and functionId.length() > 0">
+        AND FUNCTION_ID = #{functionId}
+        </if>
+        </where>
+    </select>
+
+    <select id="getChildMenu" resultMap="menuMap">
+        SELECT
+          *
+        FROM sys_menu
+        <where>
+            <if test="menuId != null and menuId.length() > 0">
+                AND PARENT_MENU_ID = #{menuId}
+            </if>
+        </where>
+    </select>
+
+    <select id="getSyncMenuByRoleId" resultType="java.util.Map">
+        SELECT
+            m.APP_CODE AS appCode,
+            m.FUNCTION_ID AS menuId,
+            m.MENU_NAME AS menuName,
+            m.MENU_SEQ AS menuOrder,
+            m.MENU_URL AS menuUrl
+        FROM
+            sys_menu m
+        LEFT JOIN sys_role_plat_rel r ON m.MENU_ID = r.MENU_ID
+        WHERE
+            r.ROLE_ID = #{roleId}
+    </select>
+
+    <select id="getParentMenuIdByAppCodeAndFunctionId" resultType="java.lang.String">
+        SELECT
+            MENU_ID
+        FROM
+            sys_menu
+        WHERE
+            FUNCTION_ID = #{functionId}
+        AND APP_CODE = #{appCode}
+    </select>
+
+    <update id="syncEditMenu">
+        UPDATE sys_menu
+        SET MENU_NAME = #{paraMap.menuName},
+         PARENT_MENU_ID = #{paraMap.parentMenuId},
+         MENU_URL = #{paraMap.menuUrl},
+         MENU_SEQ = #{paraMap.menuSeq}
+        WHERE
+            FUNCTION_ID = #{paraMap.functionId}
+        AND APP_CODE = #{paraMap.appCode}
+    </update>
+
+    <insert id="syncAddMenu">
+        INSERT INTO sys_menu (
+            MENU_ID,
+            FUNCTION_ID,
+            PARENT_MENU_ID,
+            MENU_NAME,
+            MENU_URL,
+            MENU_SEQ,
+            MENU_STATE,
+            CREATE_TIME,
+            APP_CODE
+        )
+        VALUES
+            (#{paraMap.menuId},#{paraMap.functionId},#{paraMap.parentMenuId},#{paraMap.menuName},#{paraMap.menuUrl},#{paraMap.menuSeq},#{paraMap.menuState},#{paraMap.createTime},#{paraMap.appCode})
+    </insert>
+
+    <select id="getMenuList" resultMap="menuMap">
+        SELECT
+            m.*
+        FROM
+            sys_menu m
+        LEFT JOIN sys_role_plat_rel p ON m.MENU_ID = p.MENU_ID
+        LEFT JOIN sys_role_acct_rel r ON p.ROLE_ID = r.ROLE_ID
+        LEFT JOIN sys_account t ON r.USER_ACCT_ID = t.USER_ACCT_ID
+        WHERE
+            t.LOGIN_ACCOUNT = #{loginAccount}
+        ORDER BY m.MENU_SEQ
+    </select>
+
+    <select id="getMenusByUser" resultType="java.util.Map">
+        SELECT
+            m.MENU_ID AS menuId,
+            m.MENU_NAME AS menuName,
+            m.PARENT_MENU_ID AS parentMenuId,
+            m.MENU_URL AS menuUrl,
+            m.CREATE_TIME AS createTime,
+            m.APP_CODE AS appCode
+        FROM
+            sys_menu m
+                LEFT JOIN sys_role_plat_rel t ON m.MENU_ID = t.MENU_ID
+                LEFT JOIN sys_role r ON t.ROLE_ID = r.ROLE_ID
+                LEFT JOIN sys_role_acct_rel ur ON r.ROLE_ID = ur.ROLE_ID
+        WHERE
+            t.APP_CODE = #{appCode}
+          AND ur.USER_ACCT_ID = #{userId}
+          AND m.MENU_STATE = '1'
+          ORDER BY m.MENU_SEQ
+    </select>
+
+</mapper>

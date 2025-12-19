@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.dao.SysOperatorDao">
+
+	<resultMap id="operateMap" type="com.zdww.agro.manager.model.SysOperator">
+		<id column="id" property="id"/>
+		<result column="app_code" property="appCode"/>
+		<result column="name" property="appName"/>
+		<result column="business_name" property="businessName"/>
+		<result column="business_code" property="businessCode"/>
+		<result column="field_name" property="fieldName"/>
+		<result column="field_length" property="fieldLength"/>
+		<result column="field_desc" property="fieldDesc"/>
+		<result column="is_import" property="isImport"/>
+		<result column="is_export" property="isExport"/>
+		<result column="create_time" property="createTime"/>
+	</resultMap>
+
+
+	<select id="getOperateList" resultMap="operateMap">
+		SELECT
+			t.id,
+			t.app_code,
+			t.business_name,
+		    t.business_code,
+			t.field_name,
+			t.field_length,
+			t.field_desc,
+			t.create_time,
+			t.is_import,
+			t.is_export,
+			p.name
+		FROM
+			sys_import_export t
+		LEFT JOIN szsn_gateway.t_app p ON t.app_code = p.app_code
+		<where>
+			<if test="appCode != null and appCode.length() > 0">
+				AND t.app_code = #{appCode}
+			</if>
+			<if test="businessName != null and businessName.length() > 0">
+				AND t.business_name LIKE concat(concat('%',#{businessName}),'%')
+			</if>
+		</where>
+		<if test="pageSize != 0 and start != null">
+			limit #{start},#{pageSize}
+		</if>
+	</select>
+
+	<insert id="insertOperate">
+		INSERT INTO sys_import_export (
+			app_code,
+			business_name,
+			business_code,
+			field_name,
+			field_length,
+			field_desc,
+			is_import,
+			is_export,
+			create_time
+		)
+		VALUES
+			(#{sysOperator.appCode},#{sysOperator.businessName},#{sysOperator.businessCode},#{sysOperator.fieldName},
+			#{sysOperator.fieldLength},#{sysOperator.fieldDesc},#{sysOperator.isImport},
+			#{sysOperator.isExport},#{sysOperator.createTime})
+	</insert>
+
+	<update id="updateOperate">
+		UPDATE sys_import_export
+		SET app_code = #{sysOperator.appCode},
+		 business_name = #{sysOperator.businessName},
+		 business_code = #{sysOperator.businessCode},
+		 field_name = #{sysOperator.fieldName},
+		 field_length = #{sysOperator.fieldLength},
+		 field_desc = #{sysOperator.fieldDesc},
+		 is_import = #{sysOperator.isImport},
+		 is_export = #{sysOperator.isExport}
+		WHERE
+			id = #{sysOperator.id}
+	</update>
+
+	<delete id="deleteOperate">
+		DELETE FROM sys_import_export
+		WHERE
+			id = #{id}
+	</delete>
+</mapper>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.zdww.agro.manager.mapper.ModelSaveMapper">
+
+    <insert id="saveFirstForm" >
+        INSERT INTO ACT_EX_FIRST_FORM ( MODEL_ID, FORM_ID )
+        VALUES
+            (#{modelId},#{formId})
+            ON DUPLICATE KEY UPDATE FORM_ID = VALUES ( FORM_ID )
+    </insert>
+
+    <insert id="saveDeploymentMap">
+        INSERT INTO ACT_EX_MODEL_DEPLOY ( DEPLOYMENT_ID, MODEL_ID )
+        VALUES
+            (#{deploymentId},#{modelId})
+            ON DUPLICATE KEY UPDATE MODEL_ID = VALUES ( MODEL_ID )
+    </insert>
+
+    <insert id="saveFormMap" >
+        INSERT INTO ACT_EX_FROM_MAP (FORM_ID,RESOURCE_ID,CREATE_TIME,UPDATE_TIME) VALUES
+        <foreach item="item" collection="list" separator="," >
+            (#{item.formId},#{item.resourceId},now(),now())
+        </foreach>
+        ON DUPLICATE KEY UPDATE
+        UPDATE_TIME = now()
+    </insert>
+
+    <select id="modelId" resultType="string">
+        SELECT MODEL_ID FROM ACT_EX_MODEL_DEPLOY WHERE  DEPLOYMENT_ID= #{deploymentId}
+    </select>
+</mapper>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileVideoDTOMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.dto.FileVideoDTO" id="fileVideoDTO">
+        <result property="fileId"    column="file_id"    />
+        <result property="fileName"    column="file_name"    />
+        <result property="themeName"    column="theme_name"    />
+        <result property="fileSize"    column="file_size"    />
+        <result property="uploadDate"    column="upload_date"    />
+        <result property="paraName"    column="PARA_NAME"    />
+        <result property="isCovertToM3u8Success"    column="is_success"    />
+    </resultMap>
+
+    <select id="getVideoList" resultMap="fileVideoDTO">
+        SELECT
+            c.file_id,
+            c.file_name,
+            p.PARA_NAME,
+            v.theme_name,
+            c.file_size,
+            c.upload_date,
+            IFNULL( m.is_success, "" ) AS is_success
+        FROM
+            dfm_file_center c
+        LEFT JOIN dfm_file_video_theme v ON c.file_theme_id = v.theme_id
+        LEFT JOIN sys_parameter p ON v.para_id = p.PARA_ID
+        LEFT JOIN dfm_file_m3u8_log m ON c.file_id = m.file_id
+        WHERE
+            c.is_video = '1'
+        <if test="fileName != null  and fileName != ''">AND c.file_name LIKE concat('%', #{fileName}, '%')</if>
+        <if test="paraId != null  and paraId != ''">AND p.PARA_ID = #{paraId}</if>
+        ORDER BY c.upload_date DESC
+        LIMIT #{pageStart},#{pageSize}
+    </select>
+
+    <select id="getVideoTotal" resultType="java.lang.Integer">
+        SELECT
+            count(c.file_id)
+        FROM
+            dfm_file_center c
+        LEFT JOIN dfm_file_video_theme v ON c.file_theme_id = v.theme_id
+        LEFT JOIN sys_parameter p ON v.para_id = p.PARA_ID
+        WHERE
+            c.is_video = '1'
+        <if test="fileName != null  and fileName != ''">AND c.file_name LIKE concat('%', #{fileName}, '%')</if>
+        <if test="paraId != null  and paraId != ''">AND p.PARA_ID = #{paraId}</if>
+    </select>
+
+
+
+</mapper>

@@ -1,0 +1,23 @@
+server:
+  port: 8888
+  servlet:
+    context-path: /uaa
+spring:
+  application:
+    name: oauth-server-xxl
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        group: PUBLIC_GROUP
+        namespace: 5a14798d-0988-413c-82ae-d9917c7b7a10
+      config:
+        # 修改为本地Nacos服务器地址
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: PUBLIC_GROUP
+        namespace: 5a14798d-0988-413c-82ae-d9917c7b7a10

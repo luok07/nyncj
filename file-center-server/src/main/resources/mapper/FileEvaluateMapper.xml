@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.fileCenter.mapper.FileEvaluateMapper">
+
+    <resultMap type="com.zdww.agro.fileCenter.entity.FileEvaluate" id="fileEvaluate">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="themeId"    column="theme_id"    />
+        <result property="evaluateStar"    column="evaluate_star"    />
+        <result property="evaluateContent"    column="evaluate_content"    />
+        <result property="evaluateTime"    column="evaluate_time"     />
+    </resultMap>
+
+
+    <insert id="saveEvaluation" >
+        insert into dfm_file_evaluate (user_id,theme_id,evaluate_star,evaluate_content,evaluate_time)
+        values(#{userId},#{themeId},#{evaluateStar},#{evaluateContent},#{evaluateTime})
+    </insert>
+
+    <select id="getEvaluationByUserIdAndThemeId" resultMap="fileEvaluate">
+        select * from dfm_file_evaluate where user_id = #{userId} and theme_id = #{themeId}
+    </select>
+</mapper>

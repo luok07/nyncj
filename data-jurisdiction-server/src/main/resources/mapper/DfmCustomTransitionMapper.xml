@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zdww.agro.data.mapper.DfmCustomTransitionMapper">
+    
+    <resultMap type="DfmCustomTransition" id="DfmCustomTransitionResult">
+        <result property="id"    column="id"    />
+        <result property="beforeConversionValue"    column="before_conversion_value"    />
+        <result property="afterConversionValue"    column="after_conversion_value"    />
+        <result property="describename"    column="describename"    />
+        <result property="fid"    column="fid"    />
+    </resultMap>
+
+    <sql id="selectDfmCustomTransitionVo">
+        select id, before_conversion_value, after_conversion_value ,describename,fid from dfm_custom_transition
+    </sql>
+
+    <select id="selectDfmCustomTransitionList" parameterType="DfmCustomTransition" resultMap="DfmCustomTransitionResult">
+        <include refid="selectDfmCustomTransitionVo"/>
+        <where>
+            <if test="beforeConversionValue != null  and beforeConversionValue != ''"> and before_conversion_value=#{beforeConversionValue}</if>
+            <if test="afterConversionValue != null  and afterConversionValue != ''"> and after_conversion_value=#{afterConversionValue}</if>
+            <if test="describename != null  and describename != ''"> and describename=#{describename}</if>
+            <if test="fid != null  and fid != ''">fid=#{fid}</if>
+        </where>
+    </select>
+    
+    <select id="selectDfmCustomTransitionById" parameterType="Long" resultMap="DfmCustomTransitionResult">
+        <include refid="selectDfmCustomTransitionVo"/>
+        where id = #{id}
+    </select>
+        
+    <insert id="insertDfmCustomTransition" parameterType="DfmCustomTransition" useGeneratedKeys="true" keyProperty="id">
+        insert into dfm_custom_transition
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="beforeConversionValue != null  and beforeConversionValue != ''">before_conversion_value,</if>
+            <if test="afterConversionValue != null  and afterConversionValue != ''">after_conversion_value,</if>
+            <if test="describename != null  and describename != ''">describename,</if>
+            <if test="fid != null  and fid != ''">fid,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="beforeConversionValue != null  and beforeConversionValue != ''">#{beforeConversionValue},</if>
+            <if test="afterConversionValue != null  and afterConversionValue != ''">#{afterConversionValue},</if>
+            <if test="describename != null  and describename != ''">#{describename},</if>
+            <if test="fid != null  and fid != ''">#{fid},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDfmCustomTransition" parameterType="DfmCustomTransition">
+        update dfm_custom_transition
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="beforeConversionValue != null  and beforeConversionValue != ''">before_conversion_value = #{beforeConversionValue},</if>
+            <if test="afterConversionValue != null  and afterConversionValue != ''">after_conversion_value = #{afterConversionValue},</if>
+            <if test="describename != null  and describename != ''">describename = #{describename},</if>
+            <if test="fid != null  and fid != ''">fid = #{fid},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteDfmCustomTransitionById" parameterType="Long">
+        delete from dfm_custom_transition where id = #{id}
+    </delete>
+
+    <delete id="deleteDfmCustomTransitionByIds" parameterType="String">
+        delete from dfm_custom_transition where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="delTransitionByIds" parameterType="Long">
+        delete from dfm_custom_transition where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+
+</mapper>

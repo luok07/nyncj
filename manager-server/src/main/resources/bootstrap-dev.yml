@@ -1,0 +1,28 @@
+server:
+  port: 8070
+spring:
+  application:
+    name: manager-server
+  main:
+    allow-bean-definition-overriding: true
+  cloud:
+    nacos:
+      discovery:
+        #server-addr: 10.18.104.135:8899
+        server-addr: localhost:8848
+        group: DEFAULT_GROUP
+        namespace: b8f90a74-be16-492e-a164-fb36d6ee7a56  #232
+        #namespace: bf502458-2e38-4a77-9575-649c53231d97   #135
+      config:
+        #server-addr: 10.18.104.135:8899
+        server-addr: localhost:8848
+        prefix: ${spring.application.name}
+        file-extension: yml
+        group: DEFAULT_GROUP
+        namespace: b8f90a74-be16-492e-a164-fb36d6ee7a56 #232
+        #namespace: bf502458-2e38-4a77-9575-649c53231d97   #135
+
+sm:
+  vendorDomain: http://biz.emoboo.com/api/mt/index.jsp
+  userId: 82105
+  userSecret: ZDwwzyb082105

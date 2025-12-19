@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>szsn-parent</artifactId>
+        <groupId>com.zdww.agro</groupId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>portal-bi-server</artifactId>
+    <packaging>pom</packaging>
+    <modules>
+        <module>bi-core</module>
+        <module>bi-application</module>
+    </modules>
+    <properties>
+        <springdoc.version>1.5.9</springdoc.version>
+        <knife4j.version>3.0.3</knife4j.version>
+        <bi-core.version>1.0.0</bi-core.version>
+        <bi-application.version>1.0.0</bi-application.version>
+    </properties>
+    <dependencies>
+    <dependency>
+        <groupId>com.zdww.agro</groupId>
+        <artifactId>common-lib</artifactId>
+        <version>${common-lib.version}</version>
+    </dependency>
+        <dependency>
+            <groupId>com.github.xiaoymin</groupId>
+            <artifactId>knife4j-springdoc-ui</artifactId>
+            <version>${knife4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-ui</artifactId>
+            <version>${springdoc.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.webjars</groupId>
+                    <artifactId>swagger-ui</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.webjars</groupId>
+                    <artifactId>webjars-locator-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+</project>
