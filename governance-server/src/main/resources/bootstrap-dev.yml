@@ -27,10 +27,3 @@ spring:
     url: jdbc:mysql://localhost:3306/agro_bp_sz?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT
     username: root
     password: admin
-
-# SSO登录配置
-sso-login:
-  oauth-url: http://localhost:8888
-  h5-url: http://localhost:8080/h5
-  pc-url: http://localhost:8080/pc
-  h5-entrance-uri: http://localhost:8080/h5-entrance
